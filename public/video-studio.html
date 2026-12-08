@@ -271,6 +271,90 @@
 
     </div>
 
+    <!-- END-TO-END LOCAL OLLAMA & GIT SETUP GUIDE -->
+    <section id="setup-guide" class="mt-14 pt-10 border-t border-slate-800/80">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 mb-2">
+            <span>🛠️</span> Self-Hosted &amp; Zero Cloud Token Cost
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            End-to-End Local Ollama &amp; Git Setup Guide
+          </h2>
+          <p class="text-slate-400 text-xs sm:text-sm mt-1 max-w-3xl">
+            Run this studio 100% locally on your own laptop. <strong class="text-slate-200">Privacy &amp; Security:</strong> <code class="text-indigo-300 font-mono">localhost:11434</code> always connects only to <em>your own</em> machine — your data and laptop are never exposed to other visitors.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="testLocalOllamaConnection()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shadow-lg shadow-emerald-600/20">
+            <span>⚡ Test Local Ollama (:11434)</span>
+          </button>
+          <a href="https://github.com/tigernikhil/portfolio" target="_blank" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            🐙 GitHub Repo &rarr;
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Step 1 -->
+        <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold text-indigo-400 uppercase">Step 1 • Clone Git Repository</span>
+            <button onclick="copySetupCmd('git clone https://github.com/tigernikhil/portfolio.git && cd portfolio')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-mono transition">Copy</button>
+          </div>
+          <p class="text-xs text-slate-400">
+            Download the full monorepo including the Kyahoga Video Studio, <code class="text-slate-200">scripts/dev_server.py</code>, and <code class="text-slate-200">agent-resources/learned-skills/</code>.
+          </p>
+          <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-indigo-200 overflow-x-auto">git clone https://github.com/tigernikhil/portfolio.git && cd portfolio</pre>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold text-purple-400 uppercase">Step 2 • Install Ollama &amp; Pull Models</span>
+            <button onclick="copySetupCmd('ollama pull qwen2.5-coder:7b && ollama pull mistral-nemo:12b && ollama pull qwen2.5:3b')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-mono transition">Copy</button>
+          </div>
+          <p class="text-xs text-slate-400">
+            Install Ollama from <a href="https://ollama.com/download" target="_blank" class="text-purple-400 hover:underline">ollama.com/download</a> (or <code class="text-slate-200">brew install ollama</code> on macOS), then pull the studio models:
+          </p>
+          <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-purple-200 overflow-x-auto">ollama pull qwen2.5-coder:7b && ollama pull mistral-nemo:12b && ollama pull qwen2.5:3b</pre>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold text-emerald-400 uppercase">Step 3 • Enable Browser CORS &amp; Start Ollama</span>
+            <button onclick="copySetupCmd('OLLAMA_ORIGINS=&quot;*&quot; ollama serve')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-mono transition">Copy</button>
+          </div>
+          <p class="text-xs text-slate-400">
+            Allow this web studio (hosted or localhost) to send prompts directly to your local Ollama port <code class="text-slate-200">11434</code> (macOS/Linux; on Windows PowerShell use <code class="text-slate-200">$env:OLLAMA_ORIGINS="*"; ollama serve</code>):
+          </p>
+          <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-emerald-200 overflow-x-auto">OLLAMA_ORIGINS="*" ollama serve</pre>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold text-blue-400 uppercase">Step 4 • Run Full Local Stack (One Command)</span>
+            <button onclick="copySetupCmd('(lsof -i :11434 >/dev/null 2>&1 || OLLAMA_ORIGINS=&quot;*&quot; nohup ollama serve >/tmp/ollama.log 2>&1 &) && python3 scripts/dev_server.py')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-mono transition">Copy</button>
+          </div>
+          <p class="text-xs text-slate-400">
+            Starts local Ollama (if not running) plus the Python dev server at <code class="text-slate-200">http://localhost:3000/video-studio</code>:
+          </p>
+          <pre class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-blue-200 overflow-x-auto">(lsof -i :11434 >/dev/null 2>&1 || OLLAMA_ORIGINS="*" nohup ollama serve >/tmp/ollama.log 2>&1 &) && python3 scripts/dev_server.py</pre>
+        </div>
+      </div>
+
+      <div class="mt-4 p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
+        <div>
+          <strong class="text-slate-200">Architecture &amp; Rules Spec:</strong> Review the full 7-beat pacing, zero-spoken Foley, and EBU R128 loudness rules in <code class="text-indigo-300">agent-resources/learned-skills/kyahoga-microdrama/SKILL.md</code>.
+        </div>
+        <a href="https://github.com/tigernikhil/portfolio/blob/main/agent-resources/learned-skills/kyahoga-microdrama/SKILL.md" target="_blank" class="px-3 py-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono shrink-0 transition">
+          Read SKILL.md &rarr;
+        </a>
+      </div>
+    </section>
+
   </main>
 
   <!-- JAVASCRIPT STUDIO LOGIC -->
@@ -381,6 +465,29 @@
       const snippet = `curl http://localhost:11434/api/generate -d '{"model": "${model}", "prompt": "Write a 7-beat Hindi suspense microdrama JSON script", "stream": false}'`;
       navigator.clipboard.writeText(snippet);
       showToast("cURL command copied to clipboard!", "success");
+    }
+
+    function copySetupCmd(cmd) {
+      navigator.clipboard.writeText(cmd).then(() => {
+        showToast("Setup command copied to clipboard!", "success");
+      }).catch(() => {
+        showToast("Copy failed — please copy manually from the code block.", "warning");
+      });
+    }
+
+    async function testLocalOllamaConnection() {
+      showToast("Pinging http://localhost:11434/api/tags...", "info");
+      try {
+        const res = await fetch('http://localhost:11434/api/tags', { signal: AbortSignal.timeout(2500) });
+        if (res.ok) {
+          const data = await res.json();
+          const names = (data.models || []).map(m => m.name).slice(0, 4).join(', ') || 'ready';
+          showToast(`✓ Connected to your local Ollama! Models: ${names}`, "success");
+          checkOllamaStatus();
+          return;
+        }
+      } catch (e) {}
+      showToast("Could not reach http://localhost:11434. Run: OLLAMA_ORIGINS=\"*\" ollama serve", "warning");
     }
 
     // CANVAS RENDERING
