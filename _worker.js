@@ -55,16 +55,22 @@ export default {
       return new Response(null, { headers: corsHeaders });
     }
 
-    // Health / Status Check Endpoint
+    // Block sensitive paths, dotfiles, SQL files, and internal scripts
+    const lowerPath = url.pathname.toLowerCase();
+    if (
+      lowerPath.includes('..') ||
+      lowerPath.startsWith('/.') ||
+      lowerPath.startsWith('/_worker') ||
+      lowerPath.startsWith('/scripts') ||
+      /\.(env|sql|sqlite|db|bak|log|py|ts|yaml|yml|toml|ini|sh)$/i.test(lowerPath)
+    ) {
+      return new Response('Not Found', { status: 404, headers: securityHeaders });
+    }
+
+    // Minimal Health Check Endpoint (no internal config or secret flags exposed)
     if (url.pathname === '/api/health' || url.pathname === '/api/email-status') {
       return new Response(
-        JSON.stringify({
-          status: 'online',
-          service: 'Nikhil Jain Platform Edge API',
-          emailProvider: 'Resend',
-          hasApiKey: !!(env.RESEND_API_KEY),
-          timestamp: new Date().toISOString()
-        }),
+        JSON.stringify({ status: 'online' }),
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         }

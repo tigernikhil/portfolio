@@ -66,19 +66,28 @@ class DevHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Headers', 'Content-Type')
         self.end_headers()
 
+    def list_directory(self, path):
+        # Never expose directory indexes
+        self.send_error(404, "Not Found")
+        return None
+
     def do_GET(self):
+        lower_path = self.path.split('?')[0].lower()
+        if (
+            '..' in lower_path
+            or lower_path.startswith('/.')
+            or lower_path.startswith('/_worker')
+            or lower_path.startswith('/scripts')
+            or re.search(r'\.(env|sql|sqlite|db|bak|log|py|ts|yaml|yml|toml|ini|sh)$', lower_path)
+        ):
+            self.send_error(404, "Not Found")
+            return
+
         if self.path in ('/api/health', '/api/email-status'):
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.end_headers()
-            response = {
-                "status": "online",
-                "service": "Local Dev Server & Resend Email Bridge",
-                "emailProvider": "Resend",
-                "hasApiKey": bool(RESEND_API_KEY),
-                "port": PORT
-            }
-            self.wfile.write(json.dumps(response).encode('utf-8'))
+            self.wfile.write(json.dumps({"status": "online"}).encode('utf-8'))
             return
 
         # Pretty URL rewriting for clean URLs (e.g. /portfolio -> /portfolio.html)
