@@ -289,10 +289,11 @@
       </div>
 
       <div class="glass-card p-5 rounded-2xl border border-slate-800">
-        <h4 class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2">Observability & DevOps</h4>
+        <h4 class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2">Cloud, Edge & DevOps</h4>
         <div class="flex flex-wrap gap-1.5 text-xs text-slate-300">
+          <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">Cloudflare Pages & Workers</span>
+          <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">Resend Email API</span>
           <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">Telemetry & Tracing</span>
-          <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">Automated Test Gen</span>
           <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">Vitest</span>
           <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">Docker</span>
           <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">Jenkins CI/CD</span>
@@ -317,29 +318,67 @@
     </div>
   </section>
 
-  <!-- PLATFORM PRODUCTS NAVIGATION CARDS -->
+  <!-- FEATURED ARCHITECTURE & LIVE SYSTEMS -->
   <section class="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/80">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-4 mb-8">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight flex items-center gap-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          Live Platform & Engineering Highlights
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Production multi-page suite hosted on Cloudflare Pages Edge with local Ollama & Resend transactional email.</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-mono">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Edge Worker Active</span>
+        <span class="px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">Resend API Live</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+      <div class="glass-panel p-6 rounded-3xl border border-indigo-500/30 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Edge & Email Infrastructure</span>
+          <span class="text-xs font-mono text-emerald-400">nikhiljain.pages.dev</span>
+        </div>
+        <h3 class="text-lg font-bold text-white">Cloudflare Pages Worker + Resend Email Pipeline</h3>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Architected a serverless Edge Worker (<code class="text-indigo-300 font-mono">_worker.js</code>) with encrypted secret management, CORS-enabled <code class="text-indigo-300 font-mono">/api/send-email</code> &amp; <code class="text-indigo-300 font-mono">/api/health</code> endpoints, magic-link OTP authentication, and HTML transactional email dispatch via Resend.
+        </p>
+      </div>
+
+      <div class="glass-panel p-6 rounded-3xl border border-purple-500/30 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">Local AI & Media Engine</span>
+          <span class="text-xs font-mono text-purple-300">Ollama :11434</span>
+        </div>
+        <h3 class="text-lg font-bold text-white">Autonomous Multi-Agent & Kyahoga Video Studio</h3>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Built a zero-cloud-token local AI pipeline powered by <code class="text-purple-300 font-mono">qwen2.5-coder:7b</code> and <code class="text-purple-300 font-mono">mistral-nemo:12b</code>, featuring 7-beat JSON micro-drama generation, 9:16 HTML5 Canvas progressive rendering, real-time <code class="text-purple-300 font-mono">MediaRecorder</code> WebM export, and 6 self-improving monorepo agent skills.
+        </p>
+      </div>
+    </div>
+
     <h3 class="text-xl font-bold text-white mb-6">Explore Nikhil's Integrated Platform Tools</h3>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <a href="video-studio.html" class="glass-card p-5 rounded-2xl border border-slate-800 group hover:border-purple-500/40">
         <div class="text-2xl mb-2">🎬</div>
         <h4 class="text-sm font-bold text-white group-hover:text-purple-400 transition">AI Video Studio</h4>
-        <p class="text-xs text-slate-400 mt-1">Local Ollama micro-drama generation engine with 9:16 canvas preview.</p>
+        <p class="text-xs text-slate-400 mt-1">Local Ollama micro-drama engine with 9:16 canvas preview &amp; real WebM download.</p>
       </a>
       <a href="cleartax.html" class="glass-card p-5 rounded-2xl border border-slate-800 group hover:border-emerald-500/40">
         <div class="text-2xl mb-2">💰</div>
         <h4 class="text-sm font-bold text-white group-hover:text-emerald-400 transition">ClearTax Dual-Regime</h4>
-        <p class="text-xs text-slate-400 mt-1">Interactive Indian income tax calculator, ITR XML, and email dispatch.</p>
+        <p class="text-xs text-slate-400 mt-1">FY 2024-25 tax optimizer, PAN validation, ITR-1 XML export &amp; live Resend email.</p>
       </a>
       <a href="flight-tracker.html" class="glass-card p-5 rounded-2xl border border-slate-800 group hover:border-indigo-500/40">
         <div class="text-2xl mb-2">✈️</div>
         <h4 class="text-sm font-bold text-white group-hover:text-indigo-400 transition">Flight Price Tracker</h4>
-        <p class="text-xs text-slate-400 mt-1">Predictive price drop decay curves and flexible date savings matrix.</p>
+        <p class="text-xs text-slate-400 mt-1">Predictive decay curves, flexible date matrix &amp; live price-drop Resend alerts.</p>
       </a>
       <a href="skills.html" class="glass-card p-5 rounded-2xl border border-slate-800 group hover:border-blue-500/40">
         <div class="text-2xl mb-2">🧠</div>
         <h4 class="text-sm font-bold text-white group-hover:text-blue-400 transition">Learned Skills Hub</h4>
-        <p class="text-xs text-slate-400 mt-1">6 self-improving agent skills conforming to monorepo AGENTS.md.</p>
+        <p class="text-xs text-slate-400 mt-1">6 self-improving agent skills conforming to monorepo AGENTS.md + Ollama ping.</p>
       </a>
     </div>
   </section>
