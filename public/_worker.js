@@ -1,17 +1,54 @@
 /**
  * Cloudflare Pages Worker
- * Edge API handlers for Resend email dispatch, authentication, and static asset serving
+ * Hardened Edge API handlers for Resend email dispatch & static asset serving
  */
+
+const ALLOWED_ORIGINS = new Set([
+  'https://nikhiljain.pages.dev',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+]);
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeEmailHtml(raw) {
+  return String(raw ?? '')
+    .slice(0, 8000)
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+    .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, '')
+    .replace(/<object[\s\S]*?>[\s\S]*?<\/object>/gi, '')
+    .replace(/<embed[\s\S]*?>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/javascript:/gi, '');
+}
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const origin = request.headers.get('Origin') || '';
+    const allowedOrigin = ALLOWED_ORIGINS.has(origin) || origin.endsWith('.nikhiljain.pages.dev')
+      ? origin
+      : 'https://nikhiljain.pages.dev';
 
-    // CORS Headers for API routes
+    const securityHeaders = {
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    };
+
     const corsHeaders = {
-      'Access-Control-Allow-Origin': '*',
+      ...securityHeaders,
+      'Access-Control-Allow-Origin': allowedOrigin,
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Vary': 'Origin',
     };
 
     if (request.method === 'OPTIONS') {
@@ -34,24 +71,41 @@ export default {
       );
     }
 
-    // Real Email Dispatch Endpoint
+    // Hardened Email Dispatch Endpoint
     if (url.pathname === '/api/send-email' && request.method === 'POST') {
       try {
-        const body = await request.json();
-        const { to, subject, html, text, type = 'notification' } = body;
+        const rawText = await request.text();
+        if (rawText.length > 16384) {
+          return new Response(
+            JSON.stringify({ success: false, error: 'Payload too large' }),
+            { status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        const body = JSON.parse(rawText);
+        const to = String(body.to || '').trim();
+        const subject = String(body.subject || 'Platform Notification | Nikhil Jain Platform').slice(0, 160);
+        const type = escapeHtml(String(body.type || 'notification').slice(0, 40));
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || to.length > 120) {
+          return new Response(
+            JSON.stringify({ success: false, error: 'A valid recipient email address is required.' }),
+            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
 
         const apiKey = env.RESEND_API_KEY;
         if (!apiKey) {
           return new Response(
-            JSON.stringify({ success: false, error: 'RESEND_API_KEY secret is not configured' }),
+            JSON.stringify({ success: false, error: 'Email service is not configured.' }),
             { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
 
-        const primaryRecipient = to || 'nikhilrawnka@gmail.com';
-        const formattedSubject = subject || 'Platform Notification | Nikhil Jain Platform';
+        const safeContent = body.html
+          ? sanitizeEmailHtml(body.html)
+          : `<p>${escapeHtml(String(body.text || 'Notification from Nikhil Jain Platform').slice(0, 2000))}</p>`;
 
-        // Styled HTML email template
         const emailBodyHtml = `
           <!DOCTYPE html>
           <html>
@@ -65,7 +119,6 @@ export default {
               .header p { margin: 4px 0 0; color: #e0e7ff; font-size: 13px; font-family: monospace; }
               .content { padding: 28px; line-height: 1.6; font-size: 14px; color: #cbd5e1; }
               .badge { display: inline-block; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px; background-color: #1e1b4b; color: #818cf8; border: 1px solid #4338ca; }
-              .highlight-box { background-color: #1e293b; border-left: 4px solid #6366f1; border-radius: 8px; padding: 16px; margin: 20px 0; }
               .footer { background-color: #0b0f19; padding: 16px 28px; border-top: 1px solid #1e293b; text-align: center; font-size: 12px; color: #64748b; }
               .footer a { color: #818cf8; text-decoration: none; }
             </style>
@@ -78,19 +131,17 @@ export default {
               </div>
               <div class="content">
                 <div class="badge">${type.toUpperCase()}</div>
-                ${html || `<p>${text || 'Notification from Nikhil Jain Platform'}</p>`}
+                ${safeContent}
               </div>
               <div class="footer">
-                <p>Sent live via Cloudflare Pages & Resend API from <a href="https://nikhiljain.pages.dev">nikhiljain.pages.dev</a></p>
-                <p style="margin-top: 4px; font-size: 11px;">Intended Recipient: <strong>${primaryRecipient}</strong></p>
+                <p>Sent via <a href="https://nikhiljain.pages.dev">nikhiljain.pages.dev</a></p>
               </div>
             </div>
           </body>
           </html>
         `;
 
-        // Send to Resend
-        let resendResponse = await fetch('https://api.resend.com/emails', {
+        const resendResponse = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${apiKey}`,
@@ -98,35 +149,16 @@ export default {
           },
           body: JSON.stringify({
             from: 'Nikhil Jain Platform <onboarding@resend.dev>',
-            to: [primaryRecipient],
-            subject: formattedSubject,
+            to: [to],
+            subject: subject,
             html: emailBodyHtml
           })
         });
 
-        let resendData = await resendResponse.json();
-
-        // If Resend rejects due to unverified external domain on sandbox tier, fallback to account owner email
-        if (!resendResponse.ok && resendData.name === 'validation_error' && primaryRecipient !== 'nikhilrawnka@gmail.com') {
-          resendResponse = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${apiKey}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              from: 'Nikhil Jain Platform <onboarding@resend.dev>',
-              to: ['nikhilrawnka@gmail.com'],
-              subject: `[For: ${primaryRecipient}] ${formattedSubject}`,
-              html: emailBodyHtml
-            })
-          });
-          resendData = await resendResponse.json();
-        }
-
+        const resendData = await resendResponse.json();
         if (!resendResponse.ok) {
           return new Response(
-            JSON.stringify({ success: false, error: resendData.message || 'Resend API error', details: resendData }),
+            JSON.stringify({ success: false, error: resendData.message || 'Email delivery rejected' }),
             { status: resendResponse.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
@@ -135,22 +167,28 @@ export default {
           JSON.stringify({
             success: true,
             id: resendData.id,
-            deliveredTo: primaryRecipient,
-            subject: formattedSubject,
+            deliveredTo: to,
+            subject: subject,
             timestamp: new Date().toISOString()
           }),
           { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
-
       } catch (err) {
         return new Response(
-          JSON.stringify({ success: false, error: err.message || 'Internal server error' }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          JSON.stringify({ success: false, error: 'Invalid request payload' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
     }
 
-    // Pass through to static assets
-    return env.ASSETS.fetch(request);
+    // Pass through to static assets with security headers
+    const assetResponse = await env.ASSETS.fetch(request);
+    const newHeaders = new Headers(assetResponse.headers);
+    Object.entries(securityHeaders).forEach(([k, v]) => newHeaders.set(k, v));
+    return new Response(assetResponse.body, {
+      status: assetResponse.status,
+      statusText: assetResponse.statusText,
+      headers: newHeaders,
+    });
   }
 };

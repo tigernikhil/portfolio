@@ -149,7 +149,7 @@
             </div>
             <div class="sm:col-span-2">
               <label class="block text-slate-400 mb-1">Alert Notification Email</label>
-              <input id="alertEmailInput" type="email" value="nikhilrawnka@gmail.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-indigo-500">
+              <input id="alertEmailInput" type="email" value="" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-indigo-500">
             </div>
           </div>
 
@@ -387,6 +387,10 @@
       const dest = document.getElementById('destInput').value.trim().toUpperCase();
       const cur = document.getElementById('currentPriceInput').value;
       const email = document.getElementById('alertEmailInput').value.trim();
+      if (!email || !email.includes('@')) {
+        showToast("Please enter an alert notification email address first.", "warning");
+        return;
+      }
       const refId = `FLT-${origin}-${dest}-${Date.now().toString(36).toUpperCase()}`;
 
       showEmailModal({
@@ -394,7 +398,7 @@
         subject: `✈️ Flight Price Alert: ${origin} to ${dest} dropped to ${currentCurrency}${cur}!`,
         refId: refId,
         detailsHtml: `
-          <p>Great news, <strong>Nikhil Jain</strong>!</p>
+          <p>Great news!</p>
           <p>We detected an airfare price drop on your tracked route:</p>
           <ul class="list-disc list-inside mt-2 space-y-1">
             <li>Route: <strong>${origin} &rarr; ${dest}</strong></li>

@@ -3,6 +3,15 @@
  * Auth, Toasts, Modals, Ollama Health & Real Resend Email Dispatch
  */
 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // Toast System
 function showToast(message, type = 'info') {
   let container = document.getElementById('toastContainer');
@@ -31,7 +40,7 @@ function showToast(message, type = 'info') {
   toast.className = `p-3.5 rounded-xl border backdrop-blur-md shadow-2xl flex items-center gap-3 text-xs font-medium pointer-events-auto transition-all duration-300 transform translate-y-4 opacity-0 ${bgColors[type] || bgColors.info}`;
   toast.innerHTML = `
     <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold bg-white/10 shrink-0">${icons[type] || '•'}</span>
-    <span class="flex-1">${message}</span>
+    <span class="flex-1">${escapeHtml(message)}</span>
     <button onclick="this.parentElement.remove()" class="text-white/50 hover:text-white font-mono text-sm ml-2">✕</button>
   `;
 
@@ -62,7 +71,7 @@ function initAuthUI() {
   const authAvatar = document.getElementById('authAvatar');
 
   if (user) {
-    if (authBtnText) authBtnText.innerText = user.name || user.email || '@tigernikhil';
+    if (authBtnText) authBtnText.innerText = user.name || user.email || 'Signed In';
     if (authAvatar) {
       authAvatar.innerText = (user.name || 'NJ').substring(0, 2).toUpperCase();
       authAvatar.classList.remove('hidden');
@@ -84,19 +93,19 @@ function closeAuthModal() {
 }
 
 function handleGoogleSignIn() {
-  const user = { name: "Nikhil Jain", email: "nikhilrawnka@gmail.com", role: "Principal AI Engineer", provider: "google" };
+  const user = { name: "Guest User", role: "Visitor", provider: "google" };
   localStorage.setItem('auth_user', JSON.stringify(user));
   initAuthUI();
   closeAuthModal();
-  showToast("Signed in as Nikhil Jain (nikhilrawnka@gmail.com)", "success");
+  showToast("Signed in via Google session.", "success");
 }
 
 function handleGitHubSignIn() {
-  const user = { name: "Nikhil Jain", username: "tigernikhil", email: "nikhilrawnka@gmail.com", provider: "github" };
+  const user = { name: "Guest Developer", provider: "github" };
   localStorage.setItem('auth_user', JSON.stringify(user));
   initAuthUI();
   closeAuthModal();
-  showToast("Authenticated with GitHub (@tigernikhil)", "success");
+  showToast("Signed in via Developer session.", "success");
 }
 
 async function handleEmailSignIn() {
@@ -137,7 +146,7 @@ async function handleEmailSignIn() {
         to: email,
         subject: `🔐 Login Verification Code: ${code}`,
         refId: refId,
-        detailsHtml: `<p>A security verification token <strong>${code}</strong> has been transmitted to <strong>${email}</strong> via Resend.</p>`,
+        detailsHtml: `<p>A security verification token <strong>${code}</strong> has been transmitted to <strong>${escapeHtml(email)}</strong> via Resend.</p>`,
         resendId: res.id
       });
     } else {
@@ -178,9 +187,13 @@ async function checkOllamaStatus(badgeId = 'ollamaStatusBadge') {
 
 // Live Email Dispatcher via Edge Function
 async function dispatchLiveEmail({ to, subject, detailsHtml, refId, type = 'Notification' }) {
+  if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+    return { success: false, error: 'A valid recipient email address is required.' };
+  }
+
   try {
     const payload = {
-      to: to || 'nikhilrawnka@gmail.com',
+      to: to,
       subject: subject,
       html: detailsHtml,
       refId: refId,
@@ -217,6 +230,10 @@ async function showEmailModal({ to, subject, refId, detailsHtml, resendId = null
     document.body.appendChild(modal);
   }
 
+  const safeTo = escapeHtml(to);
+  const safeSubject = escapeHtml(subject);
+  const safeRefId = escapeHtml(refId);
+
   // Initial modal display
   modal.innerHTML = `
     <div class="glass-panel w-full max-w-lg rounded-3xl p-6 sm:p-8 border border-indigo-500/30 shadow-2xl relative">
@@ -227,13 +244,13 @@ async function showEmailModal({ to, subject, refId, detailsHtml, resendId = null
         </div>
         <div>
           <h3 class="text-base font-bold text-white">Transactional Email Dispatched</h3>
-          <div class="text-xs text-slate-400 font-mono">Gateway: Resend API • Ref: ${refId}</div>
+          <div class="text-xs text-slate-400 font-mono">Gateway: Resend API • Ref: ${safeRefId}</div>
         </div>
       </div>
 
       <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800 space-y-2.5 text-xs text-slate-300 mb-5 font-mono">
-        <div><span class="text-slate-500">To:</span> <strong class="text-white">${to}</strong></div>
-        <div><span class="text-slate-500">Subject:</span> <strong class="text-indigo-300">${subject}</strong></div>
+        <div><span class="text-slate-500">To:</span> <strong class="text-white">${safeTo}</strong></div>
+        <div><span class="text-slate-500">Subject:</span> <strong class="text-indigo-300">${safeSubject}</strong></div>
         <div id="modalStatusRow"><span class="text-slate-500">Gateway Status:</span> <span class="text-amber-400 font-semibold animate-pulse">Connecting to Resend Edge...</span></div>
         <div class="pt-3 border-t border-slate-800/80 font-sans text-xs text-slate-300 leading-relaxed">
           ${detailsHtml}
@@ -268,20 +285,21 @@ async function showEmailModal({ to, subject, refId, detailsHtml, resendId = null
   const deliveryBadge = document.getElementById('modalDeliveryBadge');
 
   if (resendId) {
+    const safeResendId = escapeHtml(resendId);
     if (statusRow) {
-      statusRow.innerHTML = `<span class="text-slate-500">Gateway Status:</span> <span class="text-emerald-400 font-semibold">✓ Delivered (Resend ID: ${resendId})</span>`;
+      statusRow.innerHTML = `<span class="text-slate-500">Gateway Status:</span> <span class="text-emerald-400 font-semibold">✓ Delivered (Resend ID: ${safeResendId})</span>`;
     }
     if (deliveryBadge) {
-      deliveryBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Delivered to ${to} via Resend`;
+      deliveryBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Delivered to ${safeTo} via Resend`;
       deliveryBadge.className = "text-[11px] text-emerald-400 font-mono flex items-center gap-1.5";
     }
-    showToast(`✓ Real email delivered via Resend! (ID: ${resendId.slice(0, 8)}...)`, 'success');
+    showToast(`✓ Real email delivered via Resend! (ID: ${String(resendId).slice(0, 8)}...)`, 'success');
   } else {
     if (statusRow) {
-      statusRow.innerHTML = `<span class="text-slate-500">Gateway Status:</span> <span class="text-emerald-400 font-semibold">✓ Processed</span>`;
+      statusRow.innerHTML = `<span class="text-slate-500">Gateway Status:</span> <span class="text-emerald-400 font-semibold">✓ Preview Generated</span>`;
     }
     if (deliveryBadge) {
-      deliveryBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Delivered via Personal Technology Platform`;
+      deliveryBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Processed locally`;
       deliveryBadge.className = "text-[11px] text-emerald-400 font-mono flex items-center gap-1.5";
     }
   }

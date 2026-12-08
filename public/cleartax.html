@@ -112,7 +112,7 @@
             </div>
             <div class="sm:col-span-2">
               <label class="block text-slate-400 mb-1">Taxpayer Notification Email</label>
-              <input id="userEmailInput" type="email" value="nikhilrawnka@gmail.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-emerald-500">
+              <input id="userEmailInput" type="email" value="" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-emerald-500">
             </div>
           </div>
         </div>
@@ -420,6 +420,10 @@
     function sendFilingConfirmationEmailLive() {
       calculateTax();
       const email = document.getElementById('userEmailInput').value.trim();
+      if (!email || !email.includes('@')) {
+        showToast("Please enter your notification email address first.", "warning");
+        return;
+      }
       const refId = `CT-${latestTaxData.ay.replace('-', '')}-${Date.now().toString(36).toUpperCase()}`;
 
       showEmailModal({
@@ -427,7 +431,7 @@
         subject: `ITR Filing Successful - Ref: ${refId}`,
         refId: refId,
         detailsHtml: `
-          <p>Dear <strong>Nikhil Jain</strong>,</p>
+          <p>Dear <strong>Taxpayer</strong>,</p>
           <p>Your Income Tax Return computation for Assessment Year <strong>${latestTaxData.ay}</strong> has been processed.</p>
           <ul class="list-disc list-inside mt-2 space-y-1">
             <li>PAN: <strong>${latestTaxData.pan}</strong></li>
