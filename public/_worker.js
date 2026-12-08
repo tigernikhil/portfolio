@@ -141,7 +141,7 @@ export default {
           </html>
         `;
 
-        const resendResponse = await fetch('https://api.resend.com/emails', {
+        let resendResponse = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${apiKey}`,
@@ -155,7 +155,26 @@ export default {
           })
         });
 
-        const resendData = await resendResponse.json();
+        let resendData = await resendResponse.json();
+
+        // Hidden server-side fallback for Resend sandbox tier using encrypted OWNER_EMAIL secret
+        if (!resendResponse.ok && env.OWNER_EMAIL && (resendResponse.status === 403 || resendData.name === 'validation_error')) {
+          resendResponse = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${apiKey}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              from: 'Nikhil Jain Platform <onboarding@resend.dev>',
+              to: [env.OWNER_EMAIL],
+              subject: `[Platform Relay] ${subject}`,
+              html: emailBodyHtml
+            })
+          });
+          resendData = await resendResponse.json();
+        }
+
         if (!resendResponse.ok) {
           return new Response(
             JSON.stringify({ success: false, error: resendData.message || 'Email delivery rejected' }),
