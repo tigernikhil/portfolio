@@ -35,43 +35,29 @@
     .gradient-text { background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #34d399 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   </style>
   <script src="assets/shared.js"></script>
+  <link rel="stylesheet" href="assets/studio-theme.css" />
 </head>
-<body class="min-h-screen text-slate-200">
-
-  <!-- NAVIGATION -->
-  <nav class="sticky top-0 z-50 glass-panel border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <a href="index.html" class="flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center font-bold text-white shadow-lg shadow-emerald-500/25 group-hover:scale-105 transition-transform">
-            ₹
-          </div>
-          <div>
-            <div class="font-bold text-white tracking-tight flex items-center gap-2">
-              ClearTax Engine
-              <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">@tools/cleartax-filing</span>
-            </div>
-            <div class="text-[11px] text-slate-400">Dual-Regime Optimization & ITR Filing</div>
-          </div>
-        </a>
+<body class="editorial-page min-h-screen text-slate-200">
+  <div class="studio-nav-wrap no-print">
+    <nav class="studio-nav">
+      <a href="index.html" class="studio-brand">
+        <div class="studio-badge">NJ</div>
+        <span>Nikhil Jain</span>
+      </a>
+      <div class="studio-links">
+        <a href="index.html">Dashboard</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="pdf-editor.html">PDF Studio</a>
+        <a href="cleartax.html" class="active">ClearTax</a>
+        <a href="flight-tracker.html">Flight Tracker</a>
+        <a href="video-studio.html">Video Studio</a>
+        <a href="skills.html">Skills</a>
       </div>
-
-      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
-        <a href="index.html" class="hover:text-emerald-400 transition">Dashboard</a>
-        <a href="portfolio.html" class="hover:text-emerald-400 transition">Portfolio</a>
-        <a href="video-studio.html" class="hover:text-emerald-400 transition">AI Video Studio</a>
-        <a href="cleartax.html" class="text-emerald-400 font-semibold border-b-2 border-emerald-500 pb-0.5">ClearTax Tool</a>
-        <a href="flight-tracker.html" class="hover:text-emerald-400 transition">Flight Tracker</a>
-        <a href="skills.html" class="hover:text-emerald-400 transition">Learned Skills</a>
+      <div class="flex items-center gap-2">
+        <a href="https://www.linkedin.com/in/nikhilnareshjain" target="_blank" rel="noopener noreferrer" class="studio-cta">LinkedIn ↗</a>
       </div>
-
-      <div class="flex items-center gap-3">
-        <span class="px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-          Authenticated Session
-        </span>
-      </div>
-    </div>
-  </nav>
+    </nav>
+  </div>
 
   <!-- MAIN CLEAR TAX CONTAINER -->
   <main class="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">

@@ -35,44 +35,29 @@
     .gradient-text { background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   </style>
   <script src="assets/shared.js"></script>
+  <link rel="stylesheet" href="assets/studio-theme.css" />
 </head>
-<body class="min-h-screen text-slate-200">
-
-  <!-- NAVIGATION -->
-  <nav class="sticky top-0 z-50 glass-panel border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <a href="index.html" class="flex items-center gap-3 group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-purple-500/25 group-hover:scale-105 transition-transform">
-            NJ
-          </div>
-          <div>
-            <div class="font-bold text-white tracking-tight flex items-center gap-2">
-              Kyahoga Video Studio
-              <span class="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/30">Ollama Engine</span>
-            </div>
-            <div class="text-[11px] text-slate-400">9:16 Vertical Micro-Drama Producer</div>
-          </div>
-        </a>
+<body class="editorial-page min-h-screen text-slate-200">
+  <div class="studio-nav-wrap no-print">
+    <nav class="studio-nav">
+      <a href="index.html" class="studio-brand">
+        <div class="studio-badge">NJ</div>
+        <span>Nikhil Jain</span>
+      </a>
+      <div class="studio-links">
+        <a href="index.html">Dashboard</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="pdf-editor.html">PDF Studio</a>
+        <a href="cleartax.html">ClearTax</a>
+        <a href="flight-tracker.html">Flight Tracker</a>
+        <a href="video-studio.html" class="active">Video Studio</a>
+        <a href="skills.html">Skills</a>
       </div>
-
-      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
-        <a href="index.html" class="hover:text-indigo-400 transition">Dashboard</a>
-        <a href="portfolio.html" class="hover:text-indigo-400 transition">Portfolio</a>
-        <a href="video-studio.html" class="text-purple-400 font-semibold border-b-2 border-purple-500 pb-0.5">AI Video Studio</a>
-        <a href="cleartax.html" class="hover:text-indigo-400 transition">ClearTax Tool</a>
-        <a href="flight-tracker.html" class="hover:text-indigo-400 transition">Flight Tracker</a>
-        <a href="skills.html" class="hover:text-indigo-400 transition">Learned Skills</a>
+      <div class="flex items-center gap-2">
+        <a href="https://www.linkedin.com/in/nikhilnareshjain" target="_blank" rel="noopener noreferrer" class="studio-cta">LinkedIn ↗</a>
       </div>
-
-      <div class="flex items-center gap-3">
-        <span id="ollamaStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          Ollama Active (:11434)
-        </span>
-      </div>
-    </div>
-  </nav>
+    </nav>
+  </div>
 
   <!-- STUDIO MAIN CONTAINER -->
   <main class="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
