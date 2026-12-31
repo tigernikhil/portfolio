@@ -3,173 +3,335 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PDF Studio &amp; AI Assistant | Nikhil Jain Platform</title>
+  <title>PDF Studio | Nikhil Jain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg-app: #f5f4ef;
+      --bg-surface: #ffffff;
+      --bg-subtle: #faf9f6;
+      --bg-canvas: #ebe9e1;
+      --border: #e5e2d9;
+      --border-strong: #d4d0c5;
+      --text-main: #18181b;
+      --text-muted: #6b6860;
+      --text-soft: #9a968c;
+      --accent: #d9381e;
+      --accent-hover: #b92b14;
+      --accent-soft: #fef2ef;
+      --accent-border: #fbd5cc;
+      --ink-dark: #1c1917;
+      --success: #15803d;
+      --danger: #dc2626;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.05);
+      --shadow-md: 0 8px 24px rgba(24, 24, 27, 0.08);
+      --shadow-lg: 0 20px 48px rgba(24, 24, 27, 0.12);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
     * { box-sizing: border-box; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       margin: 0;
-      background: #030712;
-      color: #f3f4f6;
+      background: var(--bg-app);
+      color: var(--text-main);
       display: flex;
       flex-direction: column;
       height: 100vh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* Top Site Bar */
     .top-nav {
-      background: #0f172a;
-      border-bottom: 1px solid #1e293b;
-      padding: 8px 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
       flex-wrap: wrap;
-      font-size: 13px;
+      z-index: 20;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      color: #fff;
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", sans-serif;
       font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
     }
     .brand-badge {
       width: 30px;
       height: 30px;
       border-radius: 8px;
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      background: var(--ink-dark);
+      color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
+      letter-spacing: 0.04em;
     }
     .nav-links {
       display: flex;
-      gap: 14px;
+      gap: 18px;
       flex-wrap: wrap;
       align-items: center;
     }
     .nav-links a {
-      color: #cbd5e1;
+      color: var(--text-muted);
       text-decoration: none;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 500;
+      transition: color 0.15s ease;
     }
-    .nav-links a:hover, .nav-links a.current {
-      color: #818cf8;
+    .nav-links a:hover { color: var(--text-main); }
+    .nav-links a.current {
+      color: var(--accent);
       font-weight: 600;
     }
+
+    /* Studio Toolbar */
     header.toolbar {
-      background: #111827;
-      border-bottom: 1px solid #1f2937;
-      color: #ffffff;
-      padding: 10px 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
     }
-    header.toolbar h1 { margin: 0; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-    .pill {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #1e1b4b;
-      color: #a5b4fc;
-      border: 1px solid #3730a3;
-      font-weight: 600;
+    .studio-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
+    .studio-title h1 {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Navigation Tabs */
     nav.tabs {
-      background: #1e293b;
-      padding: 6px 18px;
+      background: var(--bg-subtle);
+      padding: 8px 22px;
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      border-bottom: 1px solid #334155;
+      border-bottom: 1px solid var(--border);
     }
     nav.tabs button {
       background: transparent;
-      color: #cbd5e1;
+      color: var(--text-muted);
       border: 1px solid transparent;
-      padding: 6px 12px;
-      border-radius: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
       font-size: 12.5px;
+      font-weight: 500;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    nav.tabs button:hover {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border);
     }
     nav.tabs button.active {
-      background: #4f46e5;
-      color: #ffffff;
+      background: var(--bg-surface);
+      color: var(--accent);
+      border-color: var(--border-strong);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
     }
+
+    /* Buttons & Inputs */
     .btn, label.file-btn {
-      background: #4f46e5;
+      background: var(--accent);
       color: #ffffff;
-      border: none;
-      padding: 7px 12px;
-      border-radius: 6px;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
       font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-      display: inline-block;
-      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow-sm);
     }
-    .btn:hover, label.file-btn:hover { background: #4338ca; }
-    .btn.secondary { background: #334155; }
-    .btn.secondary:hover { background: #475569; }
-    .btn.danger { background: #dc2626; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:hover, label.file-btn:hover { background: var(--accent-hover); transform: translateY(-0.5px); }
+    .btn.secondary {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+    .btn.secondary:hover { background: var(--bg-subtle); }
+    .btn.dark {
+      background: var(--ink-dark);
+      color: #ffffff;
+    }
+    .btn.dark:hover { background: #292524; }
+    .btn.danger { background: var(--danger); color: #ffffff; }
+    .btn.danger:hover { background: #b91c1c; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn.sm { padding: 5px 10px; font-size: 12px; }
     input[type="file"] { display: none; }
+
+    /* Main Workspace */
     main {
       flex: 1;
       display: flex;
       overflow: hidden;
-      background: #0f172a;
+      position: relative;
     }
     .panel { display: none; flex: 1; overflow: hidden; }
     .panel.active { display: flex; }
-    .tool-page {
+
+    /* Viewer Area */
+    .viewer-shell {
       flex: 1;
-      overflow: auto;
-      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-canvas);
+      position: relative;
+      overflow: hidden;
     }
-    .card {
-      background: #111827;
-      border: 1px solid #1f2937;
-      border-radius: 10px;
-      padding: 20px;
-      max-width: 720px;
-      margin: 0 auto 16px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-    }
-    .card h2 { margin: 0 0 8px; font-size: 16px; color: #f9fafb; }
-    .hint { font-size: 12.5px; color: #94a3b8; margin-bottom: 12px; line-height: 1.5; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 8px 10px;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 6px;
-      font-size: 13px;
-    }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     #viewer {
       flex: 1;
       overflow: auto;
-      padding: 24px;
+      padding: 28px 24px 80px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
-      background: #0b1120;
+      gap: 20px;
     }
+    .dropzone {
+      margin: auto;
+      max-width: 480px;
+      width: 100%;
+      background: var(--bg-surface);
+      border: 2px dashed var(--border-strong);
+      border-radius: 18px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      transition: all 0.2s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: scale(1.01);
+    }
+    .dropzone-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dropzone h2 {
+      margin: 0 0 6px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .dropzone p {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 18px;
+    }
+    .feature-pills span {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Floating Viewer Controls */
+    .viewer-controls {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-lg);
+      z-index: 15;
+    }
+    .viewer-controls.visible { display: flex; }
+    .vc-sep { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
+    .vc-label { font-size: 12px; font-weight: 600; color: var(--text-main); min-width: 68px; text-align: center; }
+
+    /* PDF Page Canvas */
     .page-wrap {
       position: relative;
       background: #ffffff;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      border-radius: 4px;
+      box-shadow: var(--shadow-lg);
     }
     .text-layer { position: absolute; inset: 0; pointer-events: none; }
     .pdf-text-item {
@@ -178,52 +340,153 @@
       cursor: text;
       pointer-events: auto;
       white-space: pre;
+      border-radius: 3px;
+      transition: background 0.1s ease;
+    }
+    .pdf-text-item:hover { background: rgba(217, 56, 30, 0.12); outline: 1px dashed var(--accent); }
+    .pdf-text-item.selected { background: rgba(217, 56, 30, 0.2); outline: 2px solid var(--accent); }
+    .pending-overlay {
+      position: absolute;
+      pointer-events: none;
+      border: 1px solid #16a34a;
+      background: rgba(240, 253, 244, 0.92);
+      color: #14532d;
+      padding: 0 2px;
       border-radius: 2px;
+      white-space: pre;
+      font-weight: 500;
     }
-    .pdf-text-item:hover { background: rgba(79, 70, 229, 0.16); outline: 1px dashed #6366f1; }
-    .pdf-text-item.selected { background: rgba(79, 70, 229, 0.25); outline: 2px solid #4f46e5; }
-    aside {
-      width: 310px;
-      background: #111827;
-      border-left: 1px solid #1f2937;
-      padding: 16px;
+
+    /* Right Inspector Sidebar */
+    aside.inspector {
+      width: 330px;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      padding: 20px;
       overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    aside h2 { margin: 0 0 8px; font-size: 14px; color: #f8fafc; }
+    aside.inspector h2 {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Tool Cards */
+    .tool-page {
+      flex: 1;
+      overflow: auto;
+      padding: 32px 24px;
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      max-width: 720px;
+      margin: 0 auto 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .hint { font-size: 13px; color: var(--text-muted); margin: 0 0 14px; line-height: 1.55; }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+    .field input[type="text"],
+    .field input[type="number"],
+    .field input[type="email"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--bg-surface);
+    }
+    .field input[type="color"] {
+      width: 100%;
+      height: 38px;
+      padding: 3px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    /* Chips */
     .chip {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 6px;
-      padding: 6px 8px;
-      margin-top: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: 12.5px;
       gap: 8px;
-      color: #e2e8f0;
     }
+    .chip-actions { display: flex; gap: 4px; }
     .chip button {
-      background: #ef4444;
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      padding: 2px 6px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
       cursor: pointer;
     }
-    .status { font-size: 12.5px; color: #34d399; margin-top: 8px; }
-    .status.err { color: #f87171; }
+    .chip button.del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .status { font-size: 13px; color: var(--success); margin-top: 10px; font-weight: 500; }
+    .status.err { color: var(--danger); }
+
     pre.ai-output {
-      background: #0b1120;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
       font-size: 13px;
-      line-height: 1.55;
+      line-height: 1.6;
       white-space: pre-wrap;
-      color: #e2e8f0;
-      max-height: 320px;
+      color: var(--text-main);
+      max-height: 340px;
       overflow: auto;
+      font-family: inherit;
+    }
+
+    @media (max-width: 860px) {
+      #panel-edit.active { flex-direction: column; overflow: auto; }
+      aside.inspector { width: 100%; border-left: none; border-top: 1px solid var(--border); }
+      .viewer-shell { min-height: 55vh; }
     }
   </style>
 </head>
@@ -231,7 +494,7 @@
   <div class="top-nav">
     <a href="index.html" class="brand">
       <div class="brand-badge">NJ</div>
-      <span>Nikhil Jain Platform</span>
+      <span>Nikhil Jain</span>
     </a>
     <div class="nav-links">
       <a href="index.html">Dashboard</a>
@@ -239,51 +502,86 @@
       <a href="video-studio.html">AI Video Studio</a>
       <a href="cleartax.html">ClearTax Tool</a>
       <a href="flight-tracker.html">Flight Tracker</a>
-      <a href="pdf-editor.html" class="current">PDF Editor</a>
-      <a href="skills.html">Learned Skills</a>
+      <a href="pdf-editor.html" class="current">PDF Studio</a>
+      <a href="skills.html">Skills</a>
     </div>
   </div>
 
   <header class="toolbar">
-    <h1>
-      PDF Studio &amp; AI Assistant
-      <span class="pill">Local-First • Zero Keys in Browser</span>
-    </h1>
+    <div class="studio-title">
+      <h1>PDF Studio</h1>
+      <span class="privacy-badge">100% Local • Zero API Keys</span>
+    </div>
     <div class="row">
+      <span class="file-pill" id="globalInfo">No PDF loaded</span>
       <label class="file-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         Open PDF
         <input id="globalFile" type="file" accept="application/pdf" />
       </label>
-      <span id="globalInfo" style="font-size:12.5px;color:#cbd5e1;">No PDF loaded</span>
     </div>
   </header>
 
   <nav class="tabs" id="tabs">
-    <button data-tab="edit" class="active">Text Editor</button>
+    <button data-tab="edit" class="active">Edit Text</button>
     <button data-tab="merge">Merge</button>
-    <button data-tab="split">Split / Extract / Delete</button>
+    <button data-tab="split">Split &amp; Extract</button>
     <button data-tab="rotate">Rotate</button>
     <button data-tab="stamp">Watermark &amp; Numbers</button>
     <button data-tab="images">PDF → PNG</button>
     <button data-tab="meta">Metadata</button>
-    <button data-tab="ai">AI Assistant</button>
+    <button data-tab="ai">AI Summary</button>
   </nav>
 
   <main>
     <!-- 1. TEXT EDITOR -->
     <section class="panel active" id="panel-edit">
-      <div id="viewer">
-        <p class="hint">Click <strong>Open PDF</strong> above, then click any text block to edit it locally in your browser.</p>
-      </div>
-      <aside>
-        <h2>Edit Selected Text</h2>
-        <div class="hint" id="selectedMeta">No text selected.</div>
-        <div class="field">
-          <label>Replacement Text</label>
-          <input id="newText" type="text" disabled />
+      <div class="viewer-shell">
+        <div id="viewer">
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            </div>
+            <h2>Drop your PDF here</h2>
+            <p>Click any text block to edit it directly in your browser. Nothing is uploaded to any server.</p>
+            <label class="file-btn">
+              Choose PDF File
+              <input id="dropFile" type="file" accept="application/pdf" />
+            </label>
+            <div class="feature-pills">
+              <span>Inline Text Edit</span>
+              <span>Merge &amp; Split</span>
+              <span>Rotate &amp; Stamp</span>
+              <span>Export PNG</span>
+              <span>Metadata</span>
+            </div>
+          </div>
         </div>
-        <div class="field">
-          <label>Font (detected / suggested)</label>
+
+        <div class="viewer-controls" id="viewerControls">
+          <button class="btn secondary sm" id="prevPageBtn" disabled>Prev</button>
+          <span class="vc-label" id="pageLabel">1 / 1</span>
+          <button class="btn secondary sm" id="nextPageBtn" disabled>Next</button>
+          <div class="vc-sep"></div>
+          <button class="btn secondary sm" id="zoomOutBtn">−</button>
+          <span class="vc-label" id="zoomLabel" style="min-width:48px;">135%</span>
+          <button class="btn secondary sm" id="zoomInBtn">+</button>
+        </div>
+      </div>
+
+      <aside class="inspector">
+        <div>
+          <h2>Text Inspector</h2>
+          <p class="hint" id="selectedMeta" style="margin:4px 0 0;">Click any text on the PDF page to edit it.</p>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label>Replacement Text</label>
+          <input id="newText" type="text" placeholder="Select text on page..." disabled />
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label>Font Family</label>
           <select id="fontSelect" disabled>
             <option value="Helvetica">Helvetica (Sans-serif)</option>
             <option value="HelveticaBold">Helvetica Bold</option>
@@ -293,27 +591,31 @@
             <option value="CourierBold">Courier Bold</option>
           </select>
         </div>
-        <div class="field">
-          <label>Font Size (pt)</label>
-          <input id="fontSize" type="number" step="0.5" min="4" max="96" disabled />
-        </div>
-        <div class="field">
-          <label>Text Color</label>
-          <input id="textColor" type="color" value="#000000" disabled />
-        </div>
-        <div class="field">
-          <label><input id="coverOld" type="checkbox" checked style="width:auto;margin-right:6px;" />Cover old text (auto-match BG color)</label>
-        </div>
+
         <div class="row">
-          <button class="btn" id="applyEditBtn" disabled>Apply Edit</button>
-          <button class="btn secondary" id="exportEditBtn" disabled>Export PDF</button>
+          <div class="field" style="flex:1;margin-bottom:0;">
+            <label>Size (pt)</label>
+            <input id="fontSize" type="number" step="0.5" min="4" max="96" disabled />
+          </div>
+          <div class="field" style="width:80px;margin-bottom:0;">
+            <label>Color</label>
+            <input id="textColor" type="color" value="#000000" disabled />
+          </div>
         </div>
-        <div class="row" style="margin-top:10px;">
-          <button class="btn secondary" id="prevPageBtn" disabled>Prev</button>
-          <span id="pageLabel" style="font-size:12px;">-</span>
-          <button class="btn secondary" id="nextPageBtn" disabled>Next</button>
+
+        <label style="font-size:12.5px;display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--text-main);">
+          <input id="coverOld" type="checkbox" checked />
+          Cover old text (auto-match background)
+        </label>
+
+        <div class="row">
+          <button class="btn dark" id="applyEditBtn" style="flex:1;" disabled>Apply Edit</button>
+          <button class="btn" id="exportEditBtn" style="flex:1;" disabled>Export PDF</button>
         </div>
-        <div id="editList" style="margin-top:12px;font-size:12px;"><strong>Pending Edits (0)</strong></div>
+
+        <div id="editList" style="font-size:12px;border-top:1px solid var(--border);padding-top:12px;">
+          <strong>Pending Edits (0)</strong>
+        </div>
       </aside>
     </section>
 
@@ -322,13 +624,13 @@
       <div class="tool-page">
         <div class="card">
           <h2>Merge Multiple PDFs</h2>
-          <p class="hint">Select 2 or more PDFs to combine into one file locally in your browser. Files never leave your device.</p>
+          <p class="hint">Add 2 or more PDFs, reorder them with ↑ / ↓, and combine them into one file locally.</p>
           <div class="row">
             <label class="file-btn">Add PDFs<input id="mergeFiles" type="file" accept="application/pdf" multiple /></label>
-            <button class="btn" id="mergeBtn" disabled>Merge &amp; Download</button>
+            <button class="btn dark" id="mergeBtn" disabled>Merge &amp; Download</button>
             <button class="btn secondary" id="mergeClearBtn">Clear</button>
           </div>
-          <div id="mergeList" style="margin-top:12px;"></div>
+          <div id="mergeList" style="margin-top:14px;"></div>
           <div class="status" id="mergeStatus"></div>
         </div>
       </div>
@@ -338,14 +640,14 @@
     <section class="panel" id="panel-split">
       <div class="tool-page">
         <div class="card">
-          <h2>Split / Extract / Delete Pages</h2>
-          <p class="hint">Uses the currently loaded PDF. Enter page numbers or ranges like <code>1-3, 5</code>.</p>
+          <h2>Split, Extract &amp; Delete Pages</h2>
+          <p class="hint">Works on the currently loaded PDF. Enter page numbers or ranges such as <code>1-3, 5</code>.</p>
           <div class="field">
             <label>Pages / Ranges</label>
             <input id="splitRange" type="text" placeholder="e.g. 1-2, 4" />
           </div>
           <div class="row">
-            <button class="btn" id="extractBtn">Extract Pages</button>
+            <button class="btn dark" id="extractBtn">Extract Pages</button>
             <button class="btn danger" id="deleteBtn">Delete Pages</button>
             <button class="btn secondary" id="splitAllBtn">Download Each Page Separately</button>
           </div>
@@ -359,20 +661,20 @@
       <div class="tool-page">
         <div class="card">
           <h2>Rotate Pages</h2>
-          <p class="hint">Rotate selected pages (or leave blank for all pages).</p>
+          <p class="hint">Rotate specific pages or leave blank to rotate every page in the loaded PDF.</p>
           <div class="field">
             <label>Pages / Ranges (optional)</label>
             <input id="rotateRange" type="text" placeholder="Leave blank for all pages" />
           </div>
           <div class="field">
-            <label>Angle</label>
+            <label>Rotation Angle</label>
             <select id="rotateAngle">
               <option value="90">90° Clockwise</option>
               <option value="180">180°</option>
               <option value="270">270° (90° Counter-clockwise)</option>
             </select>
           </div>
-          <button class="btn" id="rotateBtn">Rotate &amp; Download</button>
+          <button class="btn dark" id="rotateBtn">Rotate &amp; Download</button>
           <div class="status" id="rotateStatus"></div>
         </div>
       </div>
@@ -383,15 +685,18 @@
       <div class="tool-page">
         <div class="card">
           <h2>Watermark &amp; Page Numbers</h2>
-          <p class="hint">Add a diagonal text watermark and/or page numbers to every page of the loaded PDF.</p>
+          <p class="hint">Stamp a diagonal watermark and/or footer page numbers onto every page.</p>
           <div class="field">
             <label>Watermark Text (optional)</label>
             <input id="wmText" type="text" placeholder="e.g. DRAFT / CONFIDENTIAL" />
           </div>
           <div class="field">
-            <label><input id="addPageNums" type="checkbox" style="width:auto;margin-right:6px;" />Add "Page X of Y" footer</label>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+              <input id="addPageNums" type="checkbox" />
+              Add "Page X of Y" footer
+            </label>
           </div>
-          <button class="btn" id="stampBtn">Apply &amp; Download</button>
+          <button class="btn dark" id="stampBtn">Apply &amp; Download</button>
           <div class="status" id="stampStatus"></div>
         </div>
       </div>
@@ -402,20 +707,20 @@
       <div class="tool-page">
         <div class="card">
           <h2>Export PDF Pages as PNG</h2>
-          <p class="hint">Renders each selected page locally using <code>pdf.js</code>.</p>
+          <p class="hint">Render crisp PNG images of selected pages locally in your browser.</p>
           <div class="field">
             <label>Pages / Ranges (optional, blank = all)</label>
             <input id="imgRange" type="text" placeholder="e.g. 1, 3" />
           </div>
           <div class="field">
-            <label>Scale (resolution)</label>
+            <label>Resolution Scale</label>
             <select id="imgScale">
               <option value="1">1x (Standard)</option>
               <option value="2" selected>2x (Sharp)</option>
-              <option value="3">3x (High)</option>
+              <option value="3">3x (Print Quality)</option>
             </select>
           </div>
-          <button class="btn" id="imgExportBtn">Export PNGs</button>
+          <button class="btn dark" id="imgExportBtn">Export PNGs</button>
           <div class="status" id="imgStatus"></div>
         </div>
       </div>
@@ -426,27 +731,28 @@
       <div class="tool-page">
         <div class="card">
           <h2>Edit PDF Metadata</h2>
+          <p class="hint">Inspect and update document properties before sharing.</p>
           <div class="field"><label>Title</label><input id="metaTitle" type="text" /></div>
           <div class="field"><label>Author</label><input id="metaAuthor" type="text" /></div>
           <div class="field"><label>Subject</label><input id="metaSubject" type="text" /></div>
-          <div class="field"><label>Keywords</label><input id="metaKeywords" type="text" /></div>
-          <button class="btn" id="metaSaveBtn">Save Metadata &amp; Download</button>
+          <div class="field"><label>Keywords (comma-separated)</label><input id="metaKeywords" type="text" /></div>
+          <button class="btn dark" id="metaSaveBtn">Save Metadata &amp; Download</button>
           <div class="status" id="metaStatus"></div>
         </div>
       </div>
     </section>
 
-    <!-- 8. AI ASSISTANT (BACKEND WORKER + OPTIONAL LOCAL OLLAMA) -->
+    <!-- 8. AI SUMMARY (KEYLESS EDGE / LOCAL OLLAMA) -->
     <section class="panel" id="panel-ai">
       <div class="tool-page">
         <div class="card">
-          <h2>AI Document Assistant (Keyless Edge / Local Ollama)</h2>
+          <h2>AI Document Summary</h2>
           <p class="hint">
-            Extracts text from your loaded PDF in-browser and runs via <strong>Local Ollama</strong> (<code>localhost:11434</code>)
+            Extracts text in-browser and runs via <strong>Local Ollama</strong> (<code>localhost:11434</code>)
             or keyless <strong>Cloudflare Workers AI</strong> (<code>/api/pdf-ai</code>). Zero AI API keys on frontend or backend.
           </p>
           <div class="field">
-            <label>Action</label>
+            <label>Task</label>
             <select id="aiAction">
               <option value="summarize">Summarize in Plain English</option>
               <option value="extract">Extract Key Fields (Names, Dates, Amounts, IDs)</option>
@@ -461,18 +767,16 @@
           <div class="field">
             <label>Engine</label>
             <select id="aiEngine">
-              <option value="edge">Cloudflare Edge Backend (/api/pdf-ai — Free Multi-Provider)</option>
               <option value="ollama">Local Ollama (http://localhost:11434 — 100% Offline)</option>
+              <option value="edge">Cloudflare Workers AI (/api/pdf-ai — Keyless Binding)</option>
             </select>
           </div>
-          <div class="row">
-            <button class="btn" id="aiRunBtn">Analyze Loaded PDF</button>
-          </div>
+          <button class="btn dark" id="aiRunBtn">Analyze Loaded PDF</button>
           <div class="status" id="aiStatus"></div>
-          <pre class="ai-output" id="aiOutput" style="display:none;margin-top:12px;"></pre>
+          <pre class="ai-output" id="aiOutput" style="display:none;margin-top:14px;"></pre>
 
-          <div id="emailWrap" style="display:none;margin-top:14px;border-top:1px solid #1f2937;padding-top:14px;">
-            <div class="field">
+          <div id="emailWrap" style="display:none;margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
+            <div class="field" style="margin-bottom:0;">
               <label>Email This Summary (via /api/send-email)</label>
               <div class="row">
                 <input id="emailTo" type="email" placeholder="recipient@example.com" style="flex:1;" />
@@ -498,7 +802,7 @@
     let pdfDoc = null;
     let currentPage = 1;
     let selectedItem = null;
-    const scale = 1.35;
+    let scale = 1.35;
     const edits = [];
     const mergeQueue = [];
 
@@ -554,19 +858,33 @@
       return PDFLib.rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
     }
 
-    // Load global PDF
-    $('globalFile').addEventListener('change', async (ev) => {
-      const file = ev.target.files[0];
+    async function loadPdfFile(file) {
       if (!file) return;
       pdfFileName = file.name.replace(/\.pdf$/i, '');
       rawPdfBytes = await file.arrayBuffer();
       pdfDoc = await pdfjsLib.getDocument({ data: rawPdfBytes.slice(0) }).promise;
       edits.length = 0;
       renderEditList();
-      $('globalInfo').textContent = `${file.name} (${pdfDoc.numPages} page${pdfDoc.numPages > 1 ? 's' : ''})`;
+      $('globalInfo').textContent = `${file.name} • ${pdfDoc.numPages} page${pdfDoc.numPages > 1 ? 's' : ''}`;
       $('exportEditBtn').disabled = false;
+      $('viewerControls').classList.add('visible');
       await renderPage(1);
       await loadMetadata();
+    }
+
+    $('globalFile').addEventListener('change', (ev) => loadPdfFile(ev.target.files[0]));
+    $('dropFile').addEventListener('change', (ev) => loadPdfFile(ev.target.files[0]));
+
+    const dz = $('dropzone');
+    ['dragenter', 'dragover'].forEach((evt) => {
+      dz.addEventListener(evt, (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      dz.addEventListener(evt, (e) => { e.preventDefault(); dz.classList.remove('dragover'); });
+    });
+    dz.addEventListener('drop', (e) => {
+      const file = e.dataTransfer.files[0];
+      if (file && file.type === 'application/pdf') loadPdfFile(file);
     });
 
     async function loadMetadata() {
@@ -581,7 +899,8 @@
     async function renderPage(num) {
       if (!pdfDoc) return;
       currentPage = num;
-      $('pageLabel').textContent = `Page ${num}/${pdfDoc.numPages}`;
+      $('pageLabel').textContent = `${num} / ${pdfDoc.numPages}`;
+      $('zoomLabel').textContent = `${Math.round(scale * 100)}%`;
       $('prevPageBtn').disabled = num <= 1;
       $('nextPageBtn').disabled = num >= pdfDoc.numPages;
 
@@ -641,6 +960,9 @@
             width: item.width,
             height: ptSize,
             bgHex,
+            previewLeft: tx[4],
+            previewTop: tx[5] - fontHeight,
+            previewSize: fontHeight,
           };
           $('selectedMeta').textContent = `Detected font: ${detected}`;
           $('newText').value = item.str;
@@ -649,6 +971,18 @@
           ['newText', 'fontSelect', 'fontSize', 'textColor', 'applyEditBtn'].forEach((id) => $(id).disabled = false);
         });
         textLayer.appendChild(div);
+      });
+
+      // Render live preview overlays for pending edits on this page
+      edits.filter((e) => e.page === currentPage).forEach((e) => {
+        if (e.previewLeft == null) return;
+        const ov = document.createElement('div');
+        ov.className = 'pending-overlay';
+        ov.style.left = `${e.previewLeft}px`;
+        ov.style.top = `${e.previewTop}px`;
+        ov.style.fontSize = `${e.previewSize}px`;
+        ov.textContent = e.text;
+        textLayer.appendChild(ov);
       });
     }
 
@@ -661,8 +995,9 @@
         const span = document.createElement('span');
         span.textContent = `P${e.page}: "${e.text}"`;
         const del = document.createElement('button');
+        del.className = 'del';
         del.textContent = '×';
-        del.onclick = () => { edits.splice(i, 1); renderEditList(); };
+        del.onclick = () => { edits.splice(i, 1); renderEditList(); renderPage(currentPage); };
         chip.appendChild(span);
         chip.appendChild(del);
         box.appendChild(chip);
@@ -671,6 +1006,9 @@
 
     $('prevPageBtn').onclick = () => currentPage > 1 && renderPage(currentPage - 1);
     $('nextPageBtn').onclick = () => pdfDoc && currentPage < pdfDoc.numPages && renderPage(currentPage + 1);
+    $('zoomOutBtn').onclick = () => { if (pdfDoc && scale > 0.6) { scale = Math.max(0.6, +(scale - 0.2).toFixed(2)); renderPage(currentPage); } };
+    $('zoomInBtn').onclick = () => { if (pdfDoc && scale < 2.6) { scale = Math.min(2.6, +(scale + 0.2).toFixed(2)); renderPage(currentPage); } };
+
     $('applyEditBtn').onclick = () => {
       if (!selectedItem) return;
       edits.push({
@@ -679,9 +1017,12 @@
         bgHex: selectedItem.bgHex, cover: $('coverOld').checked,
         text: $('newText').value, fontKey: $('fontSelect').value,
         fontSize: parseFloat($('fontSize').value) || selectedItem.height, color: $('textColor').value,
+        previewLeft: selectedItem.previewLeft, previewTop: selectedItem.previewTop, previewSize: selectedItem.previewSize,
       });
       renderEditList();
+      renderPage(currentPage);
     };
+
     $('exportEditBtn').onclick = async () => {
       if (!rawPdfBytes) return;
       const doc = await PDFLib.PDFDocument.load(rawPdfBytes);
@@ -711,7 +1052,7 @@
       downloadBytes(await doc.save(), `${pdfFileName}-edited.pdf`);
     };
 
-    // 2. Merge
+    // 2. Merge (with reorder)
     function renderMergeList() {
       const box = $('mergeList');
       box.innerHTML = '';
@@ -720,11 +1061,26 @@
         chip.className = 'chip';
         const span = document.createElement('span');
         span.textContent = `${i + 1}. ${f.name}`;
+        const actions = document.createElement('div');
+        actions.className = 'chip-actions';
+
+        const up = document.createElement('button');
+        up.textContent = '↑';
+        up.disabled = i === 0;
+        up.onclick = () => { [mergeQueue[i - 1], mergeQueue[i]] = [mergeQueue[i], mergeQueue[i - 1]]; renderMergeList(); };
+
+        const down = document.createElement('button');
+        down.textContent = '↓';
+        down.disabled = i === mergeQueue.length - 1;
+        down.onclick = () => { [mergeQueue[i + 1], mergeQueue[i]] = [mergeQueue[i], mergeQueue[i + 1]]; renderMergeList(); };
+
         const del = document.createElement('button');
+        del.className = 'del';
         del.textContent = '×';
         del.onclick = () => { mergeQueue.splice(i, 1); renderMergeList(); };
-        chip.appendChild(span);
-        chip.appendChild(del);
+
+        actions.append(up, down, del);
+        chip.append(span, actions);
         box.appendChild(chip);
       });
       $('mergeBtn').disabled = mergeQueue.length < 2;
@@ -849,7 +1205,7 @@
       $('metaStatus').textContent = 'Metadata updated and downloaded.';
     };
 
-    // 8. AI Assistant (Backend /api/pdf-ai or Local Ollama)
+    // 8. AI Assistant (Local Ollama or Keyless Edge)
     $('aiAction').addEventListener('change', () => {
       $('aiCustomWrap').style.display = $('aiAction').value === 'custom' ? 'block' : 'none';
     });
@@ -902,10 +1258,8 @@
             body: JSON.stringify({ action, text, prompt }),
           });
           const data = await res.json();
-          if (!res.ok || !data.success) {
-            throw new Error(data.error || 'Edge AI request failed.');
-          }
-          $('aiStatus').textContent = `Completed via ${data.provider} (Edge Worker).`;
+          if (!res.ok || !data.success) throw new Error(data.error || 'Edge AI request failed.');
+          $('aiStatus').textContent = `Completed via ${data.provider}.`;
           $('aiOutput').textContent = data.result;
         }
         $('aiOutput').style.display = 'block';
