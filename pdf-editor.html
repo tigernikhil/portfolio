@@ -440,10 +440,10 @@
     <section class="panel" id="panel-ai">
       <div class="tool-page">
         <div class="card">
-          <h2>AI Document Assistant (Secure Edge Backend)</h2>
+          <h2>AI Document Assistant (Keyless Edge / Local Ollama)</h2>
           <p class="hint">
-            Extracts text from your loaded PDF in-browser and sends only the text to the Cloudflare Edge Worker
-            (<code>/api/pdf-ai</code>), which routes across free-tier providers using server-side secrets. Zero API keys in frontend.
+            Extracts text from your loaded PDF in-browser and runs via <strong>Local Ollama</strong> (<code>localhost:11434</code>)
+            or keyless <strong>Cloudflare Workers AI</strong> (<code>/api/pdf-ai</code>). Zero AI API keys on frontend or backend.
           </p>
           <div class="field">
             <label>Action</label>

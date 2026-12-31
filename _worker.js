@@ -77,7 +77,7 @@ export default {
       );
     }
 
-    // Hardened Multi-Provider AI PDF Assistant Endpoint (Server-Side Secrets Only)
+    // Keyless Edge AI PDF Assistant Endpoint (Cloudflare Workers AI binding only - zero API keys)
     if (url.pathname === '/api/pdf-ai' && request.method === 'POST') {
       try {
         const rawText = await request.text();
@@ -100,6 +100,16 @@ export default {
           );
         }
 
+        if (!env.AI || typeof env.AI.run !== 'function') {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: 'Cloudflare Workers AI binding is not enabled. Use Local Ollama or local PDF tools.',
+            }),
+            { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
         const systemPrompt =
           'You are a concise, plain-English PDF document assistant. Never output HTML/scripts. Be accurate and structured.';
         const taskMap = {
@@ -110,124 +120,26 @@ export default {
         };
         const userPrompt = `${taskMap[action] || taskMap.summarize}\n\n${text}`;
 
-        let aiResult = null;
-        let providerUsed = null;
+        const cfRes = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+          max_tokens: 700,
+        });
 
-        // 1. Cloudflare Workers AI (Free Tier, if AI binding is configured)
-        if (!aiResult && env.AI && typeof env.AI.run === 'function') {
-          try {
-            const cfRes = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
-              messages: [
-                { role: 'system', content: systemPrompt },
-                { role: 'user', content: userPrompt },
-              ],
-              max_tokens: 700,
-            });
-            if (cfRes && cfRes.response) {
-              aiResult = String(cfRes.response);
-              providerUsed = 'Cloudflare Workers AI';
-            }
-          } catch (_) {}
-        }
-
-        // 2. Groq Free Tier (Server-side secret GROQ_API_KEY)
-        if (!aiResult && env.GROQ_API_KEY) {
-          try {
-            const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-              method: 'POST',
-              headers: {
-                Authorization: `Bearer ${env.GROQ_API_KEY}`,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                model: 'llama-3.1-8b-instant',
-                messages: [
-                  { role: 'system', content: systemPrompt },
-                  { role: 'user', content: userPrompt },
-                ],
-                max_tokens: 700,
-                temperature: 0.3,
-              }),
-            });
-            if (groqRes.ok) {
-              const data = await groqRes.json();
-              const content = data?.choices?.[0]?.message?.content;
-              if (content) {
-                aiResult = String(content);
-                providerUsed = 'Groq';
-              }
-            }
-          } catch (_) {}
-        }
-
-        // 3. Google Gemini Free Tier (Server-side secret GEMINI_API_KEY)
-        if (!aiResult && env.GEMINI_API_KEY) {
-          try {
-            const gemRes = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  contents: [{ parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
-                }),
-              }
-            );
-            if (gemRes.ok) {
-              const data = await gemRes.json();
-              const content = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (content) {
-                aiResult = String(content);
-                providerUsed = 'Google Gemini';
-              }
-            }
-          } catch (_) {}
-        }
-
-        // 4. OpenRouter Free Tier (Server-side secret OPENROUTER_API_KEY)
-        if (!aiResult && env.OPENROUTER_API_KEY) {
-          try {
-            const orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-              method: 'POST',
-              headers: {
-                Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-                'Content-Type': 'application/json',
-                'HTTP-Referer': 'https://nikhiljain.pages.dev',
-              },
-              body: JSON.stringify({
-                model: 'meta-llama/llama-3.1-8b-instruct:free',
-                messages: [
-                  { role: 'system', content: systemPrompt },
-                  { role: 'user', content: userPrompt },
-                ],
-                max_tokens: 700,
-              }),
-            });
-            if (orRes.ok) {
-              const data = await orRes.json();
-              const content = data?.choices?.[0]?.message?.content;
-              if (content) {
-                aiResult = String(content);
-                providerUsed = 'OpenRouter';
-              }
-            }
-          } catch (_) {}
-        }
-
+        const aiResult = cfRes && cfRes.response ? String(cfRes.response) : '';
         if (!aiResult) {
           return new Response(
-            JSON.stringify({
-              success: false,
-              error: 'No server-side AI provider secret is configured yet. Local PDF editing still works 100% offline, or you can use local Ollama.',
-            }),
-            { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            JSON.stringify({ success: false, error: 'No response from Cloudflare Workers AI.' }),
+            { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
 
         return new Response(
           JSON.stringify({
             success: true,
-            provider: providerUsed,
+            provider: 'Cloudflare Workers AI',
             result: aiResult,
           }),
           { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
