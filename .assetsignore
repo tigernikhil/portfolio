@@ -1,0 +1,14 @@
+.env
+.env.*
+.git
+.wrangler
+node_modules
+scripts
+tools
+docs
+deploy
+packages
+*.log
+*.sql
+*.sqlite
+*.db
