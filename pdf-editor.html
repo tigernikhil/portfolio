@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Studio &amp; AI Assistant | Nikhil Jain Platform</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      background: #030712;
+      color: #f3f4f6;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .top-nav {
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 700;
+    }
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .nav-links a:hover, .nav-links a.current {
+      color: #818cf8;
+      font-weight: 600;
+    }
+    header.toolbar {
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+      color: #ffffff;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header.toolbar h1 { margin: 0; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1e1b4b;
+      color: #a5b4fc;
+      border: 1px solid #3730a3;
+      font-weight: 600;
+    }
+    nav.tabs {
+      background: #1e293b;
+      padding: 6px 18px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #334155;
+    }
+    nav.tabs button {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    nav.tabs button.active {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+    .btn, label.file-btn {
+      background: #4f46e5;
+      color: #ffffff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-block;
+      font-weight: 500;
+    }
+    .btn:hover, label.file-btn:hover { background: #4338ca; }
+    .btn.secondary { background: #334155; }
+    .btn.secondary:hover { background: #475569; }
+    .btn.danger { background: #dc2626; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    input[type="file"] { display: none; }
+    main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      background: #0f172a;
+    }
+    .panel { display: none; flex: 1; overflow: hidden; }
+    .panel.active { display: flex; }
+    .tool-page {
+      flex: 1;
+      overflow: auto;
+      padding: 24px;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 10px;
+      padding: 20px;
+      max-width: 720px;
+      margin: 0 auto 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 { margin: 0 0 8px; font-size: 16px; color: #f9fafb; }
+    .hint { font-size: 12.5px; color: #94a3b8; margin-bottom: 12px; line-height: 1.5; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    #viewer {
+      flex: 1;
+      overflow: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      background: #0b1120;
+    }
+    .page-wrap {
+      position: relative;
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+    .text-layer { position: absolute; inset: 0; pointer-events: none; }
+    .pdf-text-item {
+      position: absolute;
+      color: transparent;
+      cursor: text;
+      pointer-events: auto;
+      white-space: pre;
+      border-radius: 2px;
+    }
+    .pdf-text-item:hover { background: rgba(79, 70, 229, 0.16); outline: 1px dashed #6366f1; }
+    .pdf-text-item.selected { background: rgba(79, 70, 229, 0.25); outline: 2px solid #4f46e5; }
+    aside {
+      width: 310px;
+      background: #111827;
+      border-left: 1px solid #1f2937;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    aside h2 { margin: 0 0 8px; font-size: 14px; color: #f8fafc; }
+    .chip {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      gap: 8px;
+      color: #e2e8f0;
+    }
+    .chip button {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .status { font-size: 12.5px; color: #34d399; margin-top: 8px; }
+    .status.err { color: #f87171; }
+    pre.ai-output {
+      background: #0b1120;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      color: #e2e8f0;
+      max-height: 320px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="index.html" class="brand">
+      <div class="brand-badge">NJ</div>
+      <span>Nikhil Jain Platform</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Dashboard</a>
+      <a href="portfolio.html">Portfolio</a>
+      <a href="video-studio.html">AI Video Studio</a>
+      <a href="cleartax.html">ClearTax Tool</a>
+      <a href="flight-tracker.html">Flight Tracker</a>
+      <a href="pdf-editor.html" class="current">PDF Editor</a>
+      <a href="skills.html">Learned Skills</a>
+    </div>
+  </div>
+
+  <header class="toolbar">
+    <h1>
+      PDF Studio &amp; AI Assistant
+      <span class="pill">Local-First • Zero Keys in Browser</span>
+    </h1>
+    <div class="row">
+      <label class="file-btn">
+        Open PDF
+        <input id="globalFile" type="file" accept="application/pdf" />
+      </label>
+      <span id="globalInfo" style="font-size:12.5px;color:#cbd5e1;">No PDF loaded</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="edit" class="active">Text Editor</button>
+    <button data-tab="merge">Merge</button>
+    <button data-tab="split">Split / Extract / Delete</button>
+    <button data-tab="rotate">Rotate</button>
+    <button data-tab="stamp">Watermark &amp; Numbers</button>
+    <button data-tab="images">PDF → PNG</button>
+    <button data-tab="meta">Metadata</button>
+    <button data-tab="ai">AI Assistant</button>
+  </nav>
+
+  <main>
+    <!-- 1. TEXT EDITOR -->
+    <section class="panel active" id="panel-edit">
+      <div id="viewer">
+        <p class="hint">Click <strong>Open PDF</strong> above, then click any text block to edit it locally in your browser.</p>
+      </div>
+      <aside>
+        <h2>Edit Selected Text</h2>
+        <div class="hint" id="selectedMeta">No text selected.</div>
+        <div class="field">
+          <label>Replacement Text</label>
+          <input id="newText" type="text" disabled />
+        </div>
+        <div class="field">
+          <label>Font (detected / suggested)</label>
+          <select id="fontSelect" disabled>
+            <option value="Helvetica">Helvetica (Sans-serif)</option>
+            <option value="HelveticaBold">Helvetica Bold</option>
+            <option value="TimesRoman">Times Roman (Serif)</option>
+            <option value="TimesRomanBold">Times Roman Bold</option>
+            <option value="Courier">Courier (Monospace)</option>
+            <option value="CourierBold">Courier Bold</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Font Size (pt)</label>
+          <input id="fontSize" type="number" step="0.5" min="4" max="96" disabled />
+        </div>
+        <div class="field">
+          <label>Text Color</label>
+          <input id="textColor" type="color" value="#000000" disabled />
+        </div>
+        <div class="field">
+          <label><input id="coverOld" type="checkbox" checked style="width:auto;margin-right:6px;" />Cover old text (auto-match BG color)</label>
+        </div>
+        <div class="row">
+          <button class="btn" id="applyEditBtn" disabled>Apply Edit</button>
+          <button class="btn secondary" id="exportEditBtn" disabled>Export PDF</button>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn secondary" id="prevPageBtn" disabled>Prev</button>
+          <span id="pageLabel" style="font-size:12px;">-</span>
+          <button class="btn secondary" id="nextPageBtn" disabled>Next</button>
+        </div>
+        <div id="editList" style="margin-top:12px;font-size:12px;"><strong>Pending Edits (0)</strong></div>
+      </aside>
+    </section>
+
+    <!-- 2. MERGE -->
+    <section class="panel" id="panel-merge">
+      <div class="tool-page">
+        <div class="card">
+          <h2>Merge Multiple PDFs</h2>
+          <p class="hint">Select 2 or more PDFs to combine into one file locally in your browser. Files never leave your device.</p>
+          <div class="row">
+            <label class="file-btn">Add PDFs<input id="mergeFiles" type="file" accept="application/pdf" multiple /></label>
+            <button class="btn" id="mergeBtn" disabled>Merge &amp; Download</button>
+            <button class="btn secondary" id="mergeClearBtn">Clear</button>
+          </div>
+          <div id="mergeList" style="margin-top:12px;"></div>
+          <div class="status" id="mergeStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SPLIT / EXTRACT / DELETE -->
+    <section class="panel" id="panel-split">
+      <div class="tool-page">
+        <div class="card">
+          <h2>Split / Extract / Delete Pages</h2>
+          <p class="hint">Uses the currently loaded PDF. Enter page numbers or ranges like <code>1-3, 5</code>.</p>
+          <div class="field">
+            <label>Pages / Ranges</label>
+            <input id="splitRange" type="text" placeholder="e.g. 1-2, 4" />
+          </div>
+          <div class="row">
+            <button class="btn" id="extractBtn">Extract Pages</button>
+            <button class="btn danger" id="deleteBtn">Delete Pages</button>
+            <button class="btn secondary" id="splitAllBtn">Download Each Page Separately</button>
+          </div>
+          <div class="status" id="splitStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ROTATE -->
+    <section class="panel" id="panel-rotate">
+      <div class="tool-page">
+        <div class="card">
+          <h2>Rotate Pages</h2>
+          <p class="hint">Rotate selected pages (or leave blank for all pages).</p>
+          <div class="field">
+            <label>Pages / Ranges (optional)</label>
+            <input id="rotateRange" type="text" placeholder="Leave blank for all pages" />
+          </div>
+          <div class="field">
+            <label>Angle</label>
+            <select id="rotateAngle">
+              <option value="90">90° Clockwise</option>
+              <option value="180">180°</option>
+              <option value="270">270° (90° Counter-clockwise)</option>
+            </select>
+          </div>
+          <button class="btn" id="rotateBtn">Rotate &amp; Download</button>
+          <div class="status" id="rotateStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. WATERMARK & PAGE NUMBERS -->
+    <section class="panel" id="panel-stamp">
+      <div class="tool-page">
+        <div class="card">
+          <h2>Watermark &amp; Page Numbers</h2>
+          <p class="hint">Add a diagonal text watermark and/or page numbers to every page of the loaded PDF.</p>
+          <div class="field">
+            <label>Watermark Text (optional)</label>
+            <input id="wmText" type="text" placeholder="e.g. DRAFT / CONFIDENTIAL" />
+          </div>
+          <div class="field">
+            <label><input id="addPageNums" type="checkbox" style="width:auto;margin-right:6px;" />Add "Page X of Y" footer</label>
+          </div>
+          <button class="btn" id="stampBtn">Apply &amp; Download</button>
+          <div class="status" id="stampStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PDF TO PNG -->
+    <section class="panel" id="panel-images">
+      <div class="tool-page">
+        <div class="card">
+          <h2>Export PDF Pages as PNG</h2>
+          <p class="hint">Renders each selected page locally using <code>pdf.js</code>.</p>
+          <div class="field">
+            <label>Pages / Ranges (optional, blank = all)</label>
+            <input id="imgRange" type="text" placeholder="e.g. 1, 3" />
+          </div>
+          <div class="field">
+            <label>Scale (resolution)</label>
+            <select id="imgScale">
+              <option value="1">1x (Standard)</option>
+              <option value="2" selected>2x (Sharp)</option>
+              <option value="3">3x (High)</option>
+            </select>
+          </div>
+          <button class="btn" id="imgExportBtn">Export PNGs</button>
+          <div class="status" id="imgStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. METADATA -->
+    <section class="panel" id="panel-meta">
+      <div class="tool-page">
+        <div class="card">
+          <h2>Edit PDF Metadata</h2>
+          <div class="field"><label>Title</label><input id="metaTitle" type="text" /></div>
+          <div class="field"><label>Author</label><input id="metaAuthor" type="text" /></div>
+          <div class="field"><label>Subject</label><input id="metaSubject" type="text" /></div>
+          <div class="field"><label>Keywords</label><input id="metaKeywords" type="text" /></div>
+          <button class="btn" id="metaSaveBtn">Save Metadata &amp; Download</button>
+          <div class="status" id="metaStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. AI ASSISTANT (BACKEND WORKER + OPTIONAL LOCAL OLLAMA) -->
+    <section class="panel" id="panel-ai">
+      <div class="tool-page">
+        <div class="card">
+          <h2>AI Document Assistant (Secure Edge Backend)</h2>
+          <p class="hint">
+            Extracts text from your loaded PDF in-browser and sends only the text to the Cloudflare Edge Worker
+            (<code>/api/pdf-ai</code>), which routes across free-tier providers using server-side secrets. Zero API keys in frontend.
+          </p>
+          <div class="field">
+            <label>Action</label>
+            <select id="aiAction">
+              <option value="summarize">Summarize in Plain English</option>
+              <option value="extract">Extract Key Fields (Names, Dates, Amounts, IDs)</option>
+              <option value="simplify">Remove Jargon &amp; Simplify</option>
+              <option value="custom">Custom Question</option>
+            </select>
+          </div>
+          <div class="field" id="aiCustomWrap" style="display:none;">
+            <label>Custom Prompt</label>
+            <input id="aiPrompt" type="text" placeholder="e.g. List all action items or deadlines" />
+          </div>
+          <div class="field">
+            <label>Engine</label>
+            <select id="aiEngine">
+              <option value="edge">Cloudflare Edge Backend (/api/pdf-ai — Free Multi-Provider)</option>
+              <option value="ollama">Local Ollama (http://localhost:11434 — 100% Offline)</option>
+            </select>
+          </div>
+          <div class="row">
+            <button class="btn" id="aiRunBtn">Analyze Loaded PDF</button>
+          </div>
+          <div class="status" id="aiStatus"></div>
+          <pre class="ai-output" id="aiOutput" style="display:none;margin-top:12px;"></pre>
+
+          <div id="emailWrap" style="display:none;margin-top:14px;border-top:1px solid #1f2937;padding-top:14px;">
+            <div class="field">
+              <label>Email This Summary (via /api/send-email)</label>
+              <div class="row">
+                <input id="emailTo" type="email" placeholder="recipient@example.com" style="flex:1;" />
+                <button class="btn secondary" id="emailSendBtn">Send Summary</button>
+              </div>
+            </div>
+            <div class="status" id="emailStatus"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const $ = (id) => document.getElementById(id);
+    let rawPdfBytes = null;
+    let pdfFileName = 'document.pdf';
+    let pdfDoc = null;
+    let currentPage = 1;
+    let selectedItem = null;
+    const scale = 1.35;
+    const edits = [];
+    const mergeQueue = [];
+
+    // Tabs
+    $('tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+    });
+
+    function downloadBytes(bytes, name) {
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function parsePages(spec, total) {
+      if (!spec || !spec.trim()) return Array.from({ length: total }, (_, i) => i + 1);
+      const set = new Set();
+      for (const part of spec.split(',')) {
+        const s = part.trim();
+        if (!s) continue;
+        if (s.includes('-')) {
+          const [a, b] = s.split('-').map((n) => parseInt(n.trim(), 10));
+          if (!isNaN(a) && !isNaN(b)) {
+            for (let i = Math.max(1, a); i <= Math.min(total, b); i++) set.add(i);
+          }
+        } else {
+          const n = parseInt(s, 10);
+          if (!isNaN(n) && n >= 1 && n <= total) set.add(n);
+        }
+      }
+      return Array.from(set).sort((a, b) => a - b);
+    }
+
+    function suggestFont(fontName = '') {
+      const f = fontName.toLowerCase();
+      const bold = f.includes('bold') || f.includes('black') || f.includes('heavy');
+      if (f.includes('times') || f.includes('serif')) return bold ? 'TimesRomanBold' : 'TimesRoman';
+      if (f.includes('courier') || f.includes('mono')) return bold ? 'CourierBold' : 'Courier';
+      return bold ? 'HelveticaBold' : 'Helvetica';
+    }
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.replace('#', ''), 16);
+      return PDFLib.rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+    }
+
+    // Load global PDF
+    $('globalFile').addEventListener('change', async (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      pdfFileName = file.name.replace(/\.pdf$/i, '');
+      rawPdfBytes = await file.arrayBuffer();
+      pdfDoc = await pdfjsLib.getDocument({ data: rawPdfBytes.slice(0) }).promise;
+      edits.length = 0;
+      renderEditList();
+      $('globalInfo').textContent = `${file.name} (${pdfDoc.numPages} page${pdfDoc.numPages > 1 ? 's' : ''})`;
+      $('exportEditBtn').disabled = false;
+      await renderPage(1);
+      await loadMetadata();
+    });
+
+    async function loadMetadata() {
+      const doc = await PDFLib.PDFDocument.load(rawPdfBytes);
+      $('metaTitle').value = doc.getTitle() || '';
+      $('metaAuthor').value = doc.getAuthor() || '';
+      $('metaSubject').value = doc.getSubject() || '';
+      $('metaKeywords').value = doc.getKeywords() || '';
+    }
+
+    // 1. Text Editor
+    async function renderPage(num) {
+      if (!pdfDoc) return;
+      currentPage = num;
+      $('pageLabel').textContent = `Page ${num}/${pdfDoc.numPages}`;
+      $('prevPageBtn').disabled = num <= 1;
+      $('nextPageBtn').disabled = num >= pdfDoc.numPages;
+
+      const page = await pdfDoc.getPage(num);
+      const viewport = page.getViewport({ scale });
+      const textContent = await page.getTextContent();
+
+      const viewer = $('viewer');
+      viewer.innerHTML = '';
+      const wrap = document.createElement('div');
+      wrap.className = 'page-wrap';
+      wrap.style.width = `${viewport.width}px`;
+      wrap.style.height = `${viewport.height}px`;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      wrap.appendChild(canvas);
+
+      const textLayer = document.createElement('div');
+      textLayer.className = 'text-layer';
+      wrap.appendChild(textLayer);
+      viewer.appendChild(wrap);
+
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      const styles = textContent.styles || {};
+
+      textContent.items.forEach((item) => {
+        if (!item.str || !item.str.trim()) return;
+        const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+        const fontHeight = Math.hypot(tx[2], tx[3]);
+        const detected = (styles[item.fontName] && styles[item.fontName].fontFamily) || item.fontName || 'Helvetica';
+
+        const div = document.createElement('div');
+        div.className = 'pdf-text-item';
+        div.style.left = `${tx[4]}px`;
+        div.style.top = `${tx[5] - fontHeight}px`;
+        div.style.fontSize = `${fontHeight}px`;
+        div.style.width = `${Math.max(item.width * scale, 10)}px`;
+        div.style.height = `${fontHeight * 1.15}px`;
+        div.textContent = item.str;
+        div.title = `${item.str} (${detected})`;
+
+        div.addEventListener('click', () => {
+          document.querySelectorAll('.pdf-text-item.selected').forEach((el) => el.classList.remove('selected'));
+          div.classList.add('selected');
+          const ptSize = Math.hypot(item.transform[0], item.transform[1]) || 10;
+          const ctx = canvas.getContext('2d');
+          const sx = Math.max(0, Math.floor(tx[4]) - 2);
+          const sy = Math.max(0, Math.floor(tx[5] - fontHeight));
+          const px = ctx.getImageData(sx, sy, 1, 1).data;
+          const bgHex = '#' + [px[0], px[1], px[2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+          selectedItem = {
+            page: currentPage,
+            x: item.transform[4],
+            y: item.transform[5],
+            width: item.width,
+            height: ptSize,
+            bgHex,
+          };
+          $('selectedMeta').textContent = `Detected font: ${detected}`;
+          $('newText').value = item.str;
+          $('fontSelect').value = suggestFont(detected);
+          $('fontSize').value = ptSize.toFixed(1);
+          ['newText', 'fontSelect', 'fontSize', 'textColor', 'applyEditBtn'].forEach((id) => $(id).disabled = false);
+        });
+        textLayer.appendChild(div);
+      });
+    }
+
+    function renderEditList() {
+      const box = $('editList');
+      box.innerHTML = `<strong>Pending Edits (${edits.length})</strong>`;
+      edits.forEach((e, i) => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        const span = document.createElement('span');
+        span.textContent = `P${e.page}: "${e.text}"`;
+        const del = document.createElement('button');
+        del.textContent = '×';
+        del.onclick = () => { edits.splice(i, 1); renderEditList(); };
+        chip.appendChild(span);
+        chip.appendChild(del);
+        box.appendChild(chip);
+      });
+    }
+
+    $('prevPageBtn').onclick = () => currentPage > 1 && renderPage(currentPage - 1);
+    $('nextPageBtn').onclick = () => pdfDoc && currentPage < pdfDoc.numPages && renderPage(currentPage + 1);
+    $('applyEditBtn').onclick = () => {
+      if (!selectedItem) return;
+      edits.push({
+        page: selectedItem.page, x: selectedItem.x, y: selectedItem.y,
+        width: selectedItem.width, height: selectedItem.height,
+        bgHex: selectedItem.bgHex, cover: $('coverOld').checked,
+        text: $('newText').value, fontKey: $('fontSelect').value,
+        fontSize: parseFloat($('fontSize').value) || selectedItem.height, color: $('textColor').value,
+      });
+      renderEditList();
+    };
+    $('exportEditBtn').onclick = async () => {
+      if (!rawPdfBytes) return;
+      const doc = await PDFLib.PDFDocument.load(rawPdfBytes);
+      const fonts = {
+        Helvetica: await doc.embedFont(PDFLib.StandardFonts.Helvetica),
+        HelveticaBold: await doc.embedFont(PDFLib.StandardFonts.HelveticaBold),
+        TimesRoman: await doc.embedFont(PDFLib.StandardFonts.TimesRoman),
+        TimesRomanBold: await doc.embedFont(PDFLib.StandardFonts.TimesRomanBold),
+        Courier: await doc.embedFont(PDFLib.StandardFonts.Courier),
+        CourierBold: await doc.embedFont(PDFLib.StandardFonts.CourierBold),
+      };
+      const pages = doc.getPages();
+      for (const e of edits) {
+        const p = pages[e.page - 1];
+        if (!p) continue;
+        if (e.cover) {
+          p.drawRectangle({
+            x: e.x - 1,
+            y: e.y - e.height * 0.2,
+            width: Math.max(e.width + 2, 10),
+            height: e.height * 1.15,
+            color: hexToRgb(e.bgHex || '#ffffff'),
+          });
+        }
+        p.drawText(e.text, { x: e.x, y: e.y, size: e.fontSize, font: fonts[e.fontKey], color: hexToRgb(e.color) });
+      }
+      downloadBytes(await doc.save(), `${pdfFileName}-edited.pdf`);
+    };
+
+    // 2. Merge
+    function renderMergeList() {
+      const box = $('mergeList');
+      box.innerHTML = '';
+      mergeQueue.forEach((f, i) => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        const span = document.createElement('span');
+        span.textContent = `${i + 1}. ${f.name}`;
+        const del = document.createElement('button');
+        del.textContent = '×';
+        del.onclick = () => { mergeQueue.splice(i, 1); renderMergeList(); };
+        chip.appendChild(span);
+        chip.appendChild(del);
+        box.appendChild(chip);
+      });
+      $('mergeBtn').disabled = mergeQueue.length < 2;
+    }
+    $('mergeFiles').addEventListener('change', (ev) => {
+      mergeQueue.push(...Array.from(ev.target.files));
+      renderMergeList();
+    });
+    $('mergeClearBtn').onclick = () => { mergeQueue.length = 0; renderMergeList(); $('mergeStatus').textContent = ''; };
+    $('mergeBtn').onclick = async () => {
+      const out = await PDFLib.PDFDocument.create();
+      for (const f of mergeQueue) {
+        const src = await PDFLib.PDFDocument.load(await f.arrayBuffer());
+        const copied = await out.copyPages(src, src.getPageIndices());
+        copied.forEach((p) => out.addPage(p));
+      }
+      downloadBytes(await out.save(), 'merged.pdf');
+      $('mergeStatus').textContent = `Merged ${mergeQueue.length} files.`;
+    };
+
+    // 3. Split / Extract / Delete
+    $('extractBtn').onclick = async () => {
+      if (!rawPdfBytes) return ($('splitStatus').textContent = 'Open a PDF first.');
+      const src = await PDFLib.PDFDocument.load(rawPdfBytes);
+      const pages = parsePages($('splitRange').value, src.getPageCount());
+      const out = await PDFLib.PDFDocument.create();
+      const copied = await out.copyPages(src, pages.map((p) => p - 1));
+      copied.forEach((p) => out.addPage(p));
+      downloadBytes(await out.save(), `${pdfFileName}-extracted.pdf`);
+      $('splitStatus').textContent = `Extracted ${pages.length} page(s).`;
+    };
+    $('deleteBtn').onclick = async () => {
+      if (!rawPdfBytes) return ($('splitStatus').textContent = 'Open a PDF first.');
+      const src = await PDFLib.PDFDocument.load(rawPdfBytes);
+      const drop = new Set(parsePages($('splitRange').value, src.getPageCount()));
+      const keep = [];
+      for (let i = 1; i <= src.getPageCount(); i++) if (!drop.has(i)) keep.push(i - 1);
+      const out = await PDFLib.PDFDocument.create();
+      const copied = await out.copyPages(src, keep);
+      copied.forEach((p) => out.addPage(p));
+      downloadBytes(await out.save(), `${pdfFileName}-deleted.pdf`);
+      $('splitStatus').textContent = `Kept ${keep.length} page(s).`;
+    };
+    $('splitAllBtn').onclick = async () => {
+      if (!rawPdfBytes) return ($('splitStatus').textContent = 'Open a PDF first.');
+      const src = await PDFLib.PDFDocument.load(rawPdfBytes);
+      for (let i = 0; i < src.getPageCount(); i++) {
+        const out = await PDFLib.PDFDocument.create();
+        const [p] = await out.copyPages(src, [i]);
+        out.addPage(p);
+        downloadBytes(await out.save(), `${pdfFileName}-page-${i + 1}.pdf`);
+      }
+      $('splitStatus').textContent = `Split into ${src.getPageCount()} files.`;
+    };
+
+    // 4. Rotate
+    $('rotateBtn').onclick = async () => {
+      if (!rawPdfBytes) return ($('rotateStatus').textContent = 'Open a PDF first.');
+      const doc = await PDFLib.PDFDocument.load(rawPdfBytes);
+      const angle = parseInt($('rotateAngle').value, 10);
+      const target = new Set(parsePages($('rotateRange').value, doc.getPageCount()));
+      doc.getPages().forEach((p, i) => {
+        if (target.has(i + 1)) p.setRotation(PDFLib.degrees((p.getRotation().angle + angle) % 360));
+      });
+      downloadBytes(await doc.save(), `${pdfFileName}-rotated.pdf`);
+      $('rotateStatus').textContent = `Rotated ${target.size} page(s) by ${angle}°.`;
+    };
+
+    // 5. Watermark & Page Numbers
+    $('stampBtn').onclick = async () => {
+      if (!rawPdfBytes) return ($('stampStatus').textContent = 'Open a PDF first.');
+      const doc = await PDFLib.PDFDocument.load(rawPdfBytes);
+      const font = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+      const wm = $('wmText').value.trim();
+      const nums = $('addPageNums').checked;
+      const pages = doc.getPages();
+      pages.forEach((p, i) => {
+        const { width, height } = p.getSize();
+        if (wm) {
+          p.drawText(wm, {
+            x: width * 0.22, y: height * 0.45, size: 40, font,
+            color: PDFLib.rgb(0.85, 0.15, 0.15), opacity: 0.2, rotate: PDFLib.degrees(35),
+          });
+        }
+        if (nums) {
+          const label = `Page ${i + 1} of ${pages.length}`;
+          p.drawText(label, { x: width - 90, y: 18, size: 10, font, color: PDFLib.rgb(0.3, 0.3, 0.3) });
+        }
+      });
+      downloadBytes(await doc.save(), `${pdfFileName}-stamped.pdf`);
+      $('stampStatus').textContent = 'Applied watermark/page numbers.';
+    };
+
+    // 6. PDF -> PNG
+    $('imgExportBtn').onclick = async () => {
+      if (!pdfDoc) return ($('imgStatus').textContent = 'Open a PDF first.');
+      const target = parsePages($('imgRange').value, pdfDoc.numPages);
+      const s = parseFloat($('imgScale').value) || 2;
+      for (const n of target) {
+        const page = await pdfDoc.getPage(n);
+        const vp = page.getViewport({ scale: s });
+        const c = document.createElement('canvas');
+        c.width = vp.width; c.height = vp.height;
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = `${pdfFileName}-page-${n}.png`;
+        a.click();
+      }
+      $('imgStatus').textContent = `Exported ${target.length} PNG image(s).`;
+    };
+
+    // 7. Metadata
+    $('metaSaveBtn').onclick = async () => {
+      if (!rawPdfBytes) return ($('metaStatus').textContent = 'Open a PDF first.');
+      const doc = await PDFLib.PDFDocument.load(rawPdfBytes);
+      doc.setTitle($('metaTitle').value);
+      doc.setAuthor($('metaAuthor').value);
+      doc.setSubject($('metaSubject').value);
+      doc.setKeywords($('metaKeywords').value.split(',').map((k) => k.trim()).filter(Boolean));
+      downloadBytes(await doc.save(), `${pdfFileName}-metadata.pdf`);
+      $('metaStatus').textContent = 'Metadata updated and downloaded.';
+    };
+
+    // 8. AI Assistant (Backend /api/pdf-ai or Local Ollama)
+    $('aiAction').addEventListener('change', () => {
+      $('aiCustomWrap').style.display = $('aiAction').value === 'custom' ? 'block' : 'none';
+    });
+
+    async function extractAllPdfText() {
+      const parts = [];
+      for (let i = 1; i <= Math.min(pdfDoc.numPages, 15); i++) {
+        const page = await pdfDoc.getPage(i);
+        const tc = await page.getTextContent();
+        parts.push(`[Page ${i}]\n` + tc.items.map((it) => it.str).join(' '));
+      }
+      return parts.join('\n\n').slice(0, 14000);
+    }
+
+    $('aiRunBtn').onclick = async () => {
+      if (!pdfDoc) {
+        $('aiStatus').className = 'status err';
+        $('aiStatus').textContent = 'Open a PDF first.';
+        return;
+      }
+      $('aiStatus').className = 'status';
+      $('aiStatus').textContent = 'Extracting text & analyzing...';
+      $('aiOutput').style.display = 'none';
+      $('emailWrap').style.display = 'none';
+
+      try {
+        const text = await extractAllPdfText();
+        const action = $('aiAction').value;
+        const prompt = $('aiPrompt').value.trim();
+        const engine = $('aiEngine').value;
+
+        if (engine === 'ollama') {
+          const res = await fetch('http://localhost:11434/api/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: 'mistral-nemo:12b',
+              prompt: `${action === 'custom' ? prompt : action}:\n\n${text}`,
+              stream: false,
+            }),
+          });
+          if (!res.ok) throw new Error('Local Ollama not reachable on :11434');
+          const data = await res.json();
+          $('aiStatus').textContent = 'Completed via Local Ollama.';
+          $('aiOutput').textContent = data.response || '';
+        } else {
+          const res = await fetch('/api/pdf-ai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, text, prompt }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Edge AI request failed.');
+          }
+          $('aiStatus').textContent = `Completed via ${data.provider} (Edge Worker).`;
+          $('aiOutput').textContent = data.result;
+        }
+        $('aiOutput').style.display = 'block';
+        $('emailWrap').style.display = 'block';
+      } catch (err) {
+        $('aiStatus').className = 'status err';
+        $('aiStatus').textContent = err.message || 'Analysis failed.';
+      }
+    };
+
+    $('emailSendBtn').onclick = async () => {
+      const to = $('emailTo').value.trim();
+      const summary = $('aiOutput').textContent.trim();
+      if (!to || !summary) return;
+      $('emailStatus').className = 'status';
+      $('emailStatus').textContent = 'Sending...';
+      try {
+        const res = await fetch('/api/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            to,
+            type: 'pdf-summary',
+            subject: `PDF Summary: ${pdfFileName}`,
+            text: summary,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Email failed.');
+        $('emailStatus').textContent = `Sent to ${data.deliveredTo}.`;
+      } catch (err) {
+        $('emailStatus').className = 'status err';
+        $('emailStatus').textContent = err.message;
+      }
+    };
+  </script>
+</body>
+</html>

@@ -77,6 +77,169 @@ export default {
       );
     }
 
+    // Hardened Multi-Provider AI PDF Assistant Endpoint (Server-Side Secrets Only)
+    if (url.pathname === '/api/pdf-ai' && request.method === 'POST') {
+      try {
+        const rawText = await request.text();
+        if (rawText.length > 24576) {
+          return new Response(
+            JSON.stringify({ success: false, error: 'Text payload too large (max 24KB).' }),
+            { status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        const body = JSON.parse(rawText);
+        const action = String(body.action || 'summarize').slice(0, 32);
+        const text = String(body.text || '').trim().slice(0, 14000);
+        const customPrompt = String(body.prompt || '').trim().slice(0, 500);
+
+        if (!text) {
+          return new Response(
+            JSON.stringify({ success: false, error: 'PDF text content is required.' }),
+            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        const systemPrompt =
+          'You are a concise, plain-English PDF document assistant. Never output HTML/scripts. Be accurate and structured.';
+        const taskMap = {
+          summarize: 'Summarize this PDF text in clear bullet points with key dates, amounts, and names:',
+          extract: 'Extract structured key-value fields (Names, Dates, Amounts, IDs, Addresses) from this PDF text:',
+          simplify: 'Rewrite the key points of this PDF in simple, jargon-free English:',
+          custom: customPrompt || 'Analyze this PDF text:',
+        };
+        const userPrompt = `${taskMap[action] || taskMap.summarize}\n\n${text}`;
+
+        let aiResult = null;
+        let providerUsed = null;
+
+        // 1. Cloudflare Workers AI (Free Tier, if AI binding is configured)
+        if (!aiResult && env.AI && typeof env.AI.run === 'function') {
+          try {
+            const cfRes = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+              messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: userPrompt },
+              ],
+              max_tokens: 700,
+            });
+            if (cfRes && cfRes.response) {
+              aiResult = String(cfRes.response);
+              providerUsed = 'Cloudflare Workers AI';
+            }
+          } catch (_) {}
+        }
+
+        // 2. Groq Free Tier (Server-side secret GROQ_API_KEY)
+        if (!aiResult && env.GROQ_API_KEY) {
+          try {
+            const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${env.GROQ_API_KEY}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                model: 'llama-3.1-8b-instant',
+                messages: [
+                  { role: 'system', content: systemPrompt },
+                  { role: 'user', content: userPrompt },
+                ],
+                max_tokens: 700,
+                temperature: 0.3,
+              }),
+            });
+            if (groqRes.ok) {
+              const data = await groqRes.json();
+              const content = data?.choices?.[0]?.message?.content;
+              if (content) {
+                aiResult = String(content);
+                providerUsed = 'Groq';
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 3. Google Gemini Free Tier (Server-side secret GEMINI_API_KEY)
+        if (!aiResult && env.GEMINI_API_KEY) {
+          try {
+            const gemRes = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
+                }),
+              }
+            );
+            if (gemRes.ok) {
+              const data = await gemRes.json();
+              const content = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (content) {
+                aiResult = String(content);
+                providerUsed = 'Google Gemini';
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 4. OpenRouter Free Tier (Server-side secret OPENROUTER_API_KEY)
+        if (!aiResult && env.OPENROUTER_API_KEY) {
+          try {
+            const orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+                'Content-Type': 'application/json',
+                'HTTP-Referer': 'https://nikhiljain.pages.dev',
+              },
+              body: JSON.stringify({
+                model: 'meta-llama/llama-3.1-8b-instruct:free',
+                messages: [
+                  { role: 'system', content: systemPrompt },
+                  { role: 'user', content: userPrompt },
+                ],
+                max_tokens: 700,
+              }),
+            });
+            if (orRes.ok) {
+              const data = await orRes.json();
+              const content = data?.choices?.[0]?.message?.content;
+              if (content) {
+                aiResult = String(content);
+                providerUsed = 'OpenRouter';
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (!aiResult) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: 'No server-side AI provider secret is configured yet. Local PDF editing still works 100% offline, or you can use local Ollama.',
+            }),
+            { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        return new Response(
+          JSON.stringify({
+            success: true,
+            provider: providerUsed,
+            result: aiResult,
+          }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      } catch (_) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Invalid request payload' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
     // Hardened Email Dispatch Endpoint
     if (url.pathname === '/api/send-email' && request.method === 'POST') {
       try {
